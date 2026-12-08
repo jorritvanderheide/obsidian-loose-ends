@@ -5,13 +5,13 @@
 
 import { Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
-import { missingAxes } from '../core/filing';
+import { answerUpdate, missingAxes } from '../core/filing';
 import { activeAxes } from '../core/settings';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
-import { canRewriteTags, readTags, withValue } from '../core/tags';
+import { canRewriteTags, readTags } from '../core/tags';
 import { cachedTags, editFrontmatter } from '../frontmatter';
 import { questionFor, type Axis } from '../core/vocabulary';
-import { activeNote, mirrorActive, syncMirror } from '../mirror';
+import { activeNote, mirrorActive } from '../mirror';
 import { choose } from '../ui/choose';
 
 /**
@@ -28,17 +28,18 @@ const UNREADABLE_TAGS =
 	"Loose Ends didn't change this note's tags, because its tags property holds something that isn't a tag, like a nested list. Make every entry in it a plain tag, then try again.";
 
 /**
- * Ask for one axis, and write it. Returns false when the question was
- * dismissed, or when the tags property holds something writing it would lose.
+ * Ask for one axis, and write it with the unfiled tag brought in line. Returns
+ * the tags written, or null when the question was dismissed, or when the tags
+ * property holds something writing it would lose.
  *
  * The question names the note when it is not the one open, because filing from
  * the inbox block asks about a note you cannot see, and a mis-click would
  * otherwise file the wrong one without a sign.
  */
-async function answer(context: Context, file: TFile, axis: Axis): Promise<boolean> {
+async function answer(context: Context, file: TFile, axis: Axis): Promise<string[] | null> {
 	if (!canRewriteTags(cachedTags(context.app, file))) {
 		new Notice(UNREADABLE_TAGS);
-		return false;
+		return null;
 	}
 	const question = questionFor(axis, readTags(cachedTags(context.app, file)));
 	const recent = readRecent(context.app.loadLocalStorage(recentKey(axis)));
@@ -47,16 +48,18 @@ async function answer(context: Context, file: TFile, axis: Axis): Promise<boolea
 		byRecent(axis.values, (value) => value, recent).map((value) => ({ value, label: value })),
 		context.app.workspace.getActiveFile() === file ? question : `${file.basename} · ${question}`,
 	);
-	if (picked === null) return false;
+	if (picked === null) return null;
 	context.app.saveLocalStorage(recentKey(axis), rememberPick(recent, picked, axis.values));
-	// Checked again against the file, which the cache can be a moment behind.
-	let written = false;
+	// Read off the file, which the cache can be a moment behind.
+	const { settings } = context;
+	let written: string[] | null = null;
 	await editFrontmatter(context.app, file, (frontmatter) => {
-		if (!canRewriteTags(frontmatter.tags)) return;
-		frontmatter.tags = withValue(readTags(frontmatter.tags), axis.namespace, picked);
-		written = true;
+		const next = answerUpdate(activeAxes(settings), frontmatter.tags, axis.namespace, picked, settings.unfiledTag);
+		if (next === null) return;
+		frontmatter.tags = next;
+		written = next;
 	});
-	if (!written) new Notice(UNREADABLE_TAGS);
+	if (written === null) new Notice(UNREADABLE_TAGS);
 	return written;
 }
 
@@ -86,7 +89,7 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 		return;
 	}
 
-	const tags = readTags(cachedTags(context.app, file));
+	let tags = readTags(cachedTags(context.app, file));
 	const missing = missingAxes(activeAxes(context.settings), tags);
 	if (missing.length === 0) {
 		new Notice('This note is already filed.');
@@ -95,15 +98,15 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 
 	// Stopping on a dismissed question keeps what was already answered: half an
 	// answer is still progress, and re-asking it would be the annoying half.
+	// Each answer is read off what was written. The cache only catches up a
+	// moment later, and read from it the note would still look unfiled.
 	for (const axis of missing) {
-		if (!(await answer(context, file, axis))) break;
+		const written = await answer(context, file, axis);
+		if (written === null) break;
+		tags = written;
 	}
-	await syncMirror(context.app, file, context.settings);
 
-	const left = missingAxes(
-		activeAxes(context.settings),
-		readTags(cachedTags(context.app, file)),
-	);
+	const left = missingAxes(activeAxes(context.settings), tags);
 	if (left.length === 0 && mirrorActive(context.settings)) new Notice('Filed.');
 }
 
@@ -114,5 +117,5 @@ export async function setAxis(context: Context, axis: Axis, target?: TFile): Pro
 		noNoteNotice(context);
 		return;
 	}
-	if (await answer(context, file, axis)) await syncMirror(context.app, file, context.settings);
+	await answer(context, file, axis);
 }

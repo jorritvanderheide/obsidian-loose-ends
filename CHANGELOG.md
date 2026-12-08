@@ -3,6 +3,11 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- File note now says "Filed." when your answer files the note. It read the note's tags before Obsidian had caught up with the answer, so the note still looked unfiled and the message was skipped.
+- Filing a note takes the unfiled tag off in the same change as your answer. Before, the tag came off in a second change a moment later, so the note briefly had both, and the sidebar could flicker.
+
 ## 1.6.1
 
 - Loose Ends no longer adds the unfiled tag to your templates. With the notes folder left empty, it treated the template folder like any other, so each template got the tag and showed up in the inbox block as a note to file. The template folder is now always left out, even when it's inside the notes folder. If a template already has the tag, take it off once by hand, and it won't come back.

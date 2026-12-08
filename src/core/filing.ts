@@ -11,7 +11,7 @@
 // When the mirror and the note disagree the note wins and the mirror is
 // rewritten, never the other way round.
 
-import { canRewriteTags, readTags, withTag, withoutTag } from './tags';
+import { canRewriteTags, readTags, withTag, withValue, withoutTag } from './tags';
 import type { Axis } from './vocabulary';
 import { valueOf } from './vocabulary';
 
@@ -67,4 +67,24 @@ export function mirrorUpdate(axes: readonly Axis[], value: unknown, unfiledTag: 
 	const tags = readTags(value);
 	if (mirrorIsCurrent(axes, tags, unfiledTag) || !canRewriteTags(value)) return null;
 	return withMirror(axes, tags, unfiledTag);
+}
+
+/**
+ * What to write in a note's `tags` to answer one axis, with the mirror already
+ * in line, or null when the property holds something writing it would lose.
+ *
+ * One write for both, because the metadata cache only catches up a moment
+ * after a write. Brought in line afterwards, off the cache, the mirror was
+ * left to the listener's second write, and whoever asked whether the note
+ * was filed now read the tags from before the answer.
+ */
+export function answerUpdate(
+	axes: readonly Axis[],
+	value: unknown,
+	namespace: string,
+	picked: string,
+	unfiledTag: string,
+): string[] | null {
+	if (!canRewriteTags(value)) return null;
+	return withMirror(axes, withValue(readTags(value), namespace, picked), unfiledTag);
 }

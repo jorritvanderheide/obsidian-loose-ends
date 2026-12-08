@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFiled, mirrorIsCurrent, mirrorUpdate, missingAxes, withMirror } from '../src/core/filing';
+import { answerUpdate, isFiled, mirrorIsCurrent, mirrorUpdate, missingAxes, withMirror } from '../src/core/filing';
 import type { Axis } from '../src/core/vocabulary';
 
 const domain: Axis = { namespace: 'domain', values: ['phd', 'vault', 'personal'] };
@@ -119,5 +119,46 @@ describe('mirrorUpdate', () => {
 
 	it('writes nothing when no mirror tag is set', () => {
 		expect(mirrorUpdate(axes, [2024, 'project'], '')).toBeNull();
+	});
+});
+
+describe('answerUpdate', () => {
+	// The answer and the mirror go out in one write, so a note that is right
+	// after it needs no second write from the listener.
+	it('takes the mirror off when the answer files the note', () => {
+		expect(answerUpdate(axes, ['domain/phd', UNFILED], 'source', 'own', UNFILED)).toEqual(['domain/phd', 'source/own']);
+		expect(mirrorUpdate(axes, ['domain/phd', 'source/own'], UNFILED)).toBeNull();
+	});
+
+	it('keeps the mirror while another axis is still owed', () => {
+		expect(answerUpdate(axes, [UNFILED], 'domain', 'phd', UNFILED)).toEqual(['domain/phd', UNFILED]);
+	});
+
+	it('adds the mirror to an unfiled note that lacked it', () => {
+		expect(answerUpdate(axes, [], 'domain', 'phd', UNFILED)).toEqual(['domain/phd', UNFILED]);
+	});
+
+	it('replaces an earlier answer and a stray under the same axis', () => {
+		expect(answerUpdate(axes, ['domain/phd', 'source/ai', 'source/old'], 'source', 'own', UNFILED)).toEqual([
+			'domain/phd',
+			'source/own',
+		]);
+	});
+
+	it('keeps every other tag, numbers included', () => {
+		expect(answerUpdate(axes, [2024, 'project', 'domain/phd', UNFILED], 'source', 'own', UNFILED)).toEqual([
+			'2024',
+			'domain/phd',
+			'project',
+			'source/own',
+		]);
+	});
+
+	it('writes nothing when an entry holds more than text', () => {
+		expect(answerUpdate(axes, ['project', { status: 'done' }], 'source', 'own', UNFILED)).toBeNull();
+	});
+
+	it('writes no mirror when no mirror tag is set', () => {
+		expect(answerUpdate(axes, [], 'domain', 'phd', '')).toEqual(['domain/phd']);
 	});
 });

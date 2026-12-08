@@ -31,7 +31,8 @@ a tag tree can show a folder of unfiled notes.
   wins and the tag is rewritten (`withMirror`).
 - An empty **Unfiled tag** writes none and takes none off. A vault that never
   turned it on is left exactly as it was, including having no `tags` key.
-- Every write is guarded by `mirrorIsCurrent`. See
+- Every write the listener makes is guarded by `mirrorIsCurrent`. An answer
+  writes the tag already in line, in the same write (`answerUpdate`). See
   [Architecture](architecture.md#the-write-loop).
 
 ## Only the `tags` property counts

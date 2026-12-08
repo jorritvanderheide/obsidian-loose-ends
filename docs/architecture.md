@@ -77,6 +77,15 @@ After a write, the listener fires again, finds the tag current, and stops.
 code path that writes it without the check is the bug this section exists to
 prevent.
 
+The one exception is an answer. **File note** and **Set** write the answer and
+the unfiled tag together, worked out from the tags on disk (`answerUpdate`), so
+the note is already right when the listener fires and it stops at check 2.
+They don't bring the tag in line afterwards with `syncMirror`: right after a
+write the cache still holds the old tags, so that check would find nothing to
+do, and the tag would only come off in a second write from the listener.
+Whether the note is filed now is read off the tags that were written, for the
+same reason.
+
 ## Scope
 
 `inScope` in `core/scope.ts` decides whether a note belongs to the plugin: it's
