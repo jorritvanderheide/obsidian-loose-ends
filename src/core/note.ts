@@ -1,7 +1,11 @@
 // Where a new note goes and what it may be called.
 
-/** What Obsidian will not accept in a file name. */
-const ILLEGAL = /[\\/:*?"<>|]/;
+/**
+ * What Obsidian will not accept in a file name, and what it accepts but a link
+ * to the note can't hold: `#` and `^` start a heading or block, `[` and `]`
+ * end the link early.
+ */
+const ILLEGAL = /[\\/:*?"<>|#^[\]]/;
 
 export type TitleProblem = 'empty' | 'illegal' | 'exists';
 
@@ -34,6 +38,6 @@ export function titleProblem(title: string, folder: string, exists: (path: strin
 /** What to say about each problem, in the prompt, where a result would be. */
 export function titleMessage(problem: TitleProblem): string {
 	if (problem === 'empty') return 'A note needs a name.';
-	if (problem === 'illegal') return 'A name can\'t contain \\ / : * ? " < > or |.';
+	if (problem === 'illegal') return 'A name can\'t contain \\ / : * ? " < > | # ^ [ or ].';
 	return "There's already a note with that name here.";
 }

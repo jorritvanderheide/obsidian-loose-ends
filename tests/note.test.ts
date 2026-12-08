@@ -32,6 +32,15 @@ describe('titleProblem', () => {
 		expect(titleProblem('a:b', 'Notes', nothingExists)).toBe('illegal');
 	});
 
+	// Obsidian makes the file, but a link to it breaks: `[[C#]]` points at a
+	// heading in a note called C, and `[[a]b]]` ends at the first bracket.
+	it('rejects characters a link to the note cannot hold', () => {
+		for (const name of ['C#', 'a^b', 'a[b', 'a]b']) {
+			expect(titleProblem(name, 'Notes', nothingExists)).toBe('illegal');
+		}
+		expect(titleProblem('Bart & Hanna (draft)', 'Notes', nothingExists)).toBeNull();
+	});
+
 	it('rejects a title already taken, checked at the path it would get', () => {
 		const exists = (path: string) => path === 'Notes/Hanna.md';
 		expect(titleProblem('Hanna', 'Notes', exists)).toBe('exists');

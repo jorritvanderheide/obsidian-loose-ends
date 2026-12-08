@@ -8,6 +8,7 @@ breaking is in [Compatibility](docs/compatibility.md).
 - File note now says "Filed." when your answer files the note. It read the note's tags before Obsidian had caught up with the answer, so the note still looked unfiled and the message was skipped.
 - Filing a note takes the unfiled tag off in the same change as your answer. Before, the tag came off in a second change a moment later, so the note briefly had both, and the sidebar could flicker.
 - Recently filed no longer lists notes you filed on another device. When notes changed while Obsidian was closed, for example through a sync or a git pull, Obsidian reading them again after it started was logged as you filing them. Loose Ends now waits until Obsidian has read every note before it logs anything.
+- Add note no longer accepts `#`, `^`, `[` or `]` in a name. Obsidian made the note, but a link to it didn't work: `[[C#]]` points at a heading in a note called C. The name check now says so before the note is made.
 
 ## 1.6.1
 
