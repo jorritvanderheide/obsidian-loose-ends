@@ -6,10 +6,9 @@
 // the Recently filed section, never an answer.
 
 import { TFile, type App, type EventRef, type Events } from 'obsidian';
-import { isFiled } from './core/filing';
 import { readFilings, withFiling, withoutFiling, withRename, type Filing, type InboxNote } from './core/inbox';
 import { inScope } from './core/scope';
-import { activeAxes, type Settings } from './core/settings';
+import type { Settings } from './core/settings';
 import { readTags } from './core/tags';
 import { cachedTags } from './frontmatter';
 
@@ -49,80 +48,29 @@ export function inboxNotes(app: App, settings: Settings): InboxNote[] {
 		.map((file) => inboxNote(app, file));
 }
 
+/** Log that a note was filed just now, on this device. */
+export function logFiling(app: App, path: string): void {
+	saveFilings(app, withFiling(loadFilings(app), path, Date.now()));
+}
+
 /**
- * Notices a note going from unfiled to filed, and logs when.
+ * Keeps the filing log in step with notes that move or go.
  *
- * Only a note changing counts. A change to the axes files or unfiles notes by
- * the hundred without anyone filing anything, so `reset` takes stock again
- * without logging, and Recently filed is not flooded by a settings edit.
+ * What goes into the log is written where a note is filed, by File note and
+ * the Set commands (`logFiling`). Watching every change instead logged a note
+ * filed on another device the moment a sync or a git pull brought it in, and
+ * a note read again after Obsidian started as though it had just been filed.
  */
-export class FilingWatch {
-	private unfiled = new Set<string>();
-	/**
-	 * Whether Obsidian has read every note since it started. Until it has, a
-	 * note changed while Obsidian was shut, by a sync, a git pull or another
-	 * device, still has its old tags in the cache, and the read that brings it
-	 * up to date would be logged as you filing it.
-	 */
-	private settled = false;
-
-	constructor(
-		private readonly app: App,
-		private readonly settings: () => Settings,
-	) {}
-
-	/**
-	 * Take stock without logging: on startup, and whenever settings change.
-	 *
-	 * A note the metadata cache has not read yet is left out rather than
-	 * counted as unfiled. On a new device or a rebuilt cache it has no tags until
-	 * it is read, and counting it would log every filed note as filed the moment
-	 * the cache caught up.
-	 */
-	reset(): void {
-		const axes = activeAxes(this.settings());
-		this.unfiled = new Set(
-			this.app.vault
-				.getMarkdownFiles()
-				.filter((file) => inScope(file.path, this.settings()))
-				.filter((file) => this.app.metadataCache.getFileCache(file) !== null)
-				.filter((file) => !isFiled(axes, readTags(cachedTags(this.app, file))))
-				.map((file) => file.path),
-		);
-	}
-
-	/** Obsidian has read every note: take stock once more, and log from here on. */
-	settle(): void {
-		this.reset();
-		this.settled = true;
-	}
-
-	noteChanged(file: TFile): void {
-		if (!inScope(file.path, this.settings())) {
-			this.unfiled.delete(file.path);
-			return;
-		}
-		const filed = isFiled(activeAxes(this.settings()), readTags(cachedTags(this.app, file)));
-		if (filed && this.unfiled.has(file.path) && this.settled) {
-			saveFilings(this.app, withFiling(loadFilings(this.app), file.path, Date.now()));
-		}
-		if (filed) this.unfiled.delete(file.path);
-		else this.unfiled.add(file.path);
-	}
+export class FilingLog {
+	constructor(private readonly app: App) {}
 
 	/** A note moved. Its filing follows it, and moving it is not filing it. */
 	renamed(file: TFile, from: string): void {
-		this.unfiled.delete(from);
-		const tags = readTags(cachedTags(this.app, file));
-		if (inScope(file.path, this.settings()) && !isFiled(activeAxes(this.settings()), tags)) {
-			this.unfiled.add(file.path);
-		}
 		const log = loadFilings(this.app);
 		if (log.some((entry) => entry.path === from)) saveFilings(this.app, withRename(log, from, file.path));
 	}
 
 	deleted(path: string): void {
-		this.unfiled.delete(path);
 		const log = loadFilings(this.app);
 		if (log.some((entry) => entry.path === path)) saveFilings(this.app, withoutFiling(log, path));
 	}

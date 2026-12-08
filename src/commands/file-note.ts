@@ -5,12 +5,13 @@
 
 import { Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
-import { answerUpdate, missingAxes } from '../core/filing';
+import { answerUpdate, filedBy, missingAxes } from '../core/filing';
 import { activeAxes } from '../core/settings';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
 import { canRewriteTags, readTags } from '../core/tags';
 import { cachedTags, editFrontmatter } from '../frontmatter';
 import { questionFor, type Axis } from '../core/vocabulary';
+import { logFiling } from '../inbox';
 import { activeNote, mirrorActive } from '../mirror';
 import { choose } from '../ui/choose';
 
@@ -53,13 +54,18 @@ async function answer(context: Context, file: TFile, axis: Axis): Promise<string
 	// Read off the file, which the cache can be a moment behind.
 	const { settings } = context;
 	let written: string[] | null = null;
+	let filed = false;
 	await editFrontmatter(context.app, file, (frontmatter) => {
-		const next = answerUpdate(activeAxes(settings), frontmatter.tags, axis.namespace, picked, settings.unfiledTag);
+		const axes = activeAxes(settings);
+		const next = answerUpdate(axes, frontmatter.tags, axis.namespace, picked, settings.unfiledTag);
 		if (next === null) return;
+		filed = filedBy(axes, readTags(frontmatter.tags), next);
 		frontmatter.tags = next;
 		written = next;
 	});
 	if (written === null) new Notice(UNREADABLE_TAGS);
+	// Logged here, where you file it, for Recently filed on this device.
+	if (filed) logFiling(context.app, file.path);
 	return written;
 }
 

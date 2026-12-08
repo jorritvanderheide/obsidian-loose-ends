@@ -6,7 +6,7 @@ import type { TemplatePrompts } from './core/prompts';
 import { inScope } from './core/scope';
 import { activeAxes, loadSettings, mirrorKey, type Settings } from './core/settings';
 import { isTemplate } from './core/template';
-import { announceInboxChange, FilingWatch } from './inbox';
+import { announceInboxChange, FilingLog } from './inbox';
 import { syncMirror, sweepMirror } from './mirror';
 import { templatePrompts } from './templates';
 import { ghosts, redrawGhosts } from './ui/ghost';
@@ -38,8 +38,8 @@ export default class LooseEndsPlugin extends Plugin {
 	/** What the last sweep checked against (`mirrorKey`), to notice it changing. */
 	private sweptFor: string | null = null;
 	private settingTab = new LooseEndsSettingTab(this.app, this);
-	/** When a note went from unfiled to filed, for the inbox block's Recently filed. */
-	private watch = new FilingWatch(this.app, () => this.settings);
+	/** Keeps the inbox block's Recently filed in step with notes that move or go. */
+	private filings = new FilingLog(this.app);
 
 	async onload(): Promise<void> {
 		const data: unknown = await this.loadData();
@@ -82,23 +82,9 @@ export default class LooseEndsPlugin extends Plugin {
 
 		this.registerEvent(
 			this.app.metadataCache.on('changed', (file) => {
-				this.watch.noteChanged(file);
 				void this.onNoteChanged(file);
 			}),
 		);
-
-		// Loaded as Obsidian starts, the cache still has to catch up with notes
-		// changed while it was shut, so Recently filed waits until every note has
-		// been read once. Turned on later, the cache is already up to date.
-		if (this.app.workspace.layoutReady) {
-			this.watch.settle();
-		} else {
-			const settled = this.app.metadataCache.on('resolved', () => {
-				this.app.metadataCache.offref(settled);
-				this.watch.settle();
-			});
-			this.registerEvent(settled);
-		}
 
 		this.registerEditorExtension(
 			ghosts({
@@ -121,14 +107,14 @@ export default class LooseEndsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on('delete', (file) => {
 					changed(file.path);
-					this.watch.deleted(file.path);
+					this.filings.deleted(file.path);
 				}),
 			);
 			this.registerEvent(
 				this.app.vault.on('rename', (file, old) => {
 					changed(file.path);
 					changed(old);
-					if (file instanceof TFile) this.watch.renamed(file, old);
+					if (file instanceof TFile) this.filings.renamed(file, old);
 				}),
 			);
 			if (data === null) void this.firstRun();
@@ -206,9 +192,6 @@ export default class LooseEndsPlugin extends Plugin {
 	/** Check every note in scope. `quiet` for the one on startup. */
 	async sweep(quiet = false): Promise<void> {
 		this.sweptFor = mirrorKey(this.settings);
-		// The axes may have filed or unfiled notes by the dozen, and none of that
-		// is somebody filing a note, so the watch starts again from here.
-		this.watch.reset();
 		const changed = await sweepMirror(this.app, this.settings);
 		if (quiet) return;
 		new Notice(changed === 0 ? "Every note's tags were already up to date." : `Updated the tags on ${changed} note${changed === 1 ? '' : 's'}.`);
@@ -244,9 +227,6 @@ export default class LooseEndsPlugin extends Plugin {
 	/** Bring everything that follows the settings in line with them. */
 	private async settingsChanged(): Promise<void> {
 		this.syncAxisCommands();
-		// A settings change can file or unfile notes, and that is never somebody
-		// filing one, so the watch takes stock again rather than logging it.
-		this.watch.reset();
 		announceInboxChange(this.app);
 		if (this.settings.templateFolder !== this.promptsFrom) await this.readPrompts();
 	}

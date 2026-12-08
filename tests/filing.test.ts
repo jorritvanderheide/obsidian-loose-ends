@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerUpdate, isFiled, mirrorIsCurrent, mirrorUpdate, missingAxes, withMirror } from '../src/core/filing';
+import { answerUpdate, filedBy, isFiled, mirrorIsCurrent, mirrorUpdate, missingAxes, withMirror } from '../src/core/filing';
 import type { Axis } from '../src/core/vocabulary';
 
 const domain: Axis = { namespace: 'domain', values: ['phd', 'vault', 'personal'] };
@@ -160,5 +160,24 @@ describe('answerUpdate', () => {
 
 	it('writes no mirror when no mirror tag is set', () => {
 		expect(answerUpdate(axes, [], 'domain', 'phd', '')).toEqual(['domain/phd']);
+	});
+});
+
+describe('filedBy', () => {
+	it('is true when the write answered the last axis owed', () => {
+		expect(filedBy(axes, ['domain/phd', UNFILED], ['domain/phd', 'source/own'])).toBe(true);
+	});
+
+	it('is false while an axis is still owed after the write', () => {
+		expect(filedBy(axes, [UNFILED], ['domain/phd', UNFILED])).toBe(false);
+	});
+
+	// Changing an answer on a filed note is not filing it.
+	it('is false when the note was already filed', () => {
+		expect(filedBy(axes, ['domain/phd', 'source/ai'], ['domain/phd', 'source/own'])).toBe(false);
+	});
+
+	it('is false with no axes, since nothing is owed', () => {
+		expect(filedBy([], [], ['source/own'])).toBe(false);
 	});
 });

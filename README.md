@@ -155,7 +155,7 @@ If you want to work on the plugin:
 - **Inbox block** - A list of every note still missing something, on any note
   you like, with what each one is missing on hover.
 - **One-click filing** - File a note straight from its row.
-- **Recently filed** - The notes you filed in the last seven days.
+- **Recently filed** - The notes you filed with File note or a Set command in the last seven days, on this device.
 
 ### 5.4 Staying honest
 

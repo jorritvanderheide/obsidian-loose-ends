@@ -110,6 +110,13 @@ date on the device where you filed it. It doesn't sync, and neither does the
 order of your recent picks. Your answers are tags, though, so those sync like
 everything else.
 
+### I typed the tag myself, and the note isn't under Recently filed
+
+Recently filed lists the notes you file with File note or a Set command. A tag
+you type into a note's properties files it just the same, and the unfiled tag
+comes off, but Loose Ends doesn't log it. Changes that arrive from a sync or a
+git pull aren't logged either, because you didn't file those notes here.
+
 ### A note counts as filed after I changed the axes, but it isn't under Recently filed
 
 Recently filed only lists the notes you filed yourself. When a note counts as

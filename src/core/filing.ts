@@ -88,3 +88,13 @@ export function answerUpdate(
 	if (!canRewriteTags(value)) return null;
 	return withMirror(axes, withValue(readTags(value), namespace, picked), unfiledTag);
 }
+
+/**
+ * Whether a write filed the note: it owed an answer before and owes none after.
+ *
+ * What Recently filed logs. Changing an answer on a note that was already
+ * filed is not filing it, and with no axes nothing is ever owed.
+ */
+export function filedBy(axes: readonly Axis[], before: readonly string[], after: readonly string[]): boolean {
+	return !isFiled(axes, before) && isFiled(axes, after);
+}
