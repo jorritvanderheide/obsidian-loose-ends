@@ -3,7 +3,7 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 1.6.2
 
 - File note now says "Filed." when your answer files the note. It read the note's tags before Obsidian had caught up with the answer, so the note still looked unfiled and the message was skipped.
 - Filing a note takes the unfiled tag off in the same change as your answer. Before, the tag came off in a second change a moment later. Until then the note had both the answer and the unfiled tag, and the sidebar could flicker.
