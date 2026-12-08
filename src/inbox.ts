@@ -58,6 +58,13 @@ export function inboxNotes(app: App, settings: Settings): InboxNote[] {
  */
 export class FilingWatch {
 	private unfiled = new Set<string>();
+	/**
+	 * Whether Obsidian has read every note since it started. Until it has, a
+	 * note changed while Obsidian was shut, by a sync, a git pull or another
+	 * device, still has its old tags in the cache, and the read that brings it
+	 * up to date would be logged as you filing it.
+	 */
+	private settled = false;
 
 	constructor(
 		private readonly app: App,
@@ -84,13 +91,19 @@ export class FilingWatch {
 		);
 	}
 
+	/** Obsidian has read every note: take stock once more, and log from here on. */
+	settle(): void {
+		this.reset();
+		this.settled = true;
+	}
+
 	noteChanged(file: TFile): void {
 		if (!inScope(file.path, this.settings())) {
 			this.unfiled.delete(file.path);
 			return;
 		}
 		const filed = isFiled(activeAxes(this.settings()), readTags(cachedTags(this.app, file)));
-		if (filed && this.unfiled.has(file.path)) {
+		if (filed && this.unfiled.has(file.path) && this.settled) {
 			saveFilings(this.app, withFiling(loadFilings(this.app), file.path, Date.now()));
 		}
 		if (filed) this.unfiled.delete(file.path);

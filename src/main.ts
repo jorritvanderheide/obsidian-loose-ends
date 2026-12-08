@@ -87,6 +87,19 @@ export default class LooseEndsPlugin extends Plugin {
 			}),
 		);
 
+		// Loaded as Obsidian starts, the cache still has to catch up with notes
+		// changed while it was shut, so Recently filed waits until every note has
+		// been read once. Turned on later, the cache is already up to date.
+		if (this.app.workspace.layoutReady) {
+			this.watch.settle();
+		} else {
+			const settled = this.app.metadataCache.on('resolved', () => {
+				this.app.metadataCache.offref(settled);
+				this.watch.settle();
+			});
+			this.registerEvent(settled);
+		}
+
 		this.registerEditorExtension(
 			ghosts({
 				inScope: (path) => inScope(path, this.settings),
