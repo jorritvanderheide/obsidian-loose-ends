@@ -7,7 +7,7 @@
 // create fail and handing back a prompt with the typed name gone.
 
 import { SuggestModal, type App } from 'obsidian';
-import { notePath, titleMessage, titleProblem, type TitleProblem } from '../core/note';
+import { notePath, pickProblem, titleMessage, titleProblem, type TitleProblem } from '../core/note';
 import { answerOnClose, renderChoice, type Choice } from './choose';
 
 export interface NewNote<T> {
@@ -68,18 +68,10 @@ class NotePrompt<T> extends SuggestModal<Choice<T>> {
 		renderChoice(choice, el);
 	}
 
-	/**
-	 * A pick is checked against the name the note will really get, which a
-	 * template that dates the name makes longer than what was typed. An empty
-	 * field is still refused as empty, or a dated template would make a note
-	 * named only after the day.
-	 */
+	/** A pick waits until the name the note will really get can be used (`pickProblem`). */
 	selectSuggestion(choice: Choice<T>, evt: MouseEvent | KeyboardEvent): void {
 		const typed = this.inputEl.value;
-		const found =
-			titleProblem(typed, this.folder, this.exists) === 'empty'
-				? 'empty'
-				: titleProblem(this.nameFor(typed, choice.value), this.folder, this.exists);
+		const found = pickProblem(typed, this.nameFor(typed, choice.value), this.folder, this.exists);
 		if (found !== null) {
 			if (found !== 'empty') this.showProblem(found);
 			return;

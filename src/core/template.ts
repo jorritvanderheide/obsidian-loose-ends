@@ -3,6 +3,7 @@
 import { cleanFolder, notePath } from './note';
 import { TITLE, titleHeading } from './prompts';
 import { inFolder } from './scope';
+import type { Settings } from './settings';
 
 const TITLES = new RegExp(TITLE.source, 'gi');
 /**
@@ -176,4 +177,25 @@ export const STARTER_TEMPLATE = { name: 'Default', text: '\n# {{title}}\n\n{{cur
 /** Where the starter template goes in this template folder, and is looked for. */
 export function starterPath(templateFolder: string): string {
 	return notePath(templateFolder, STARTER_TEMPLATE.name);
+}
+
+/**
+ * The order Add note offers templates in, most wanted first: the ones picked
+ * lately, or, with Remember the last template off, the starter template. Not
+ * remembering still puts one first, the starter, when it is there.
+ */
+export function templateOrder(
+	settings: Pick<Settings, 'rememberTemplate' | 'templateFolder'>,
+	recent: readonly string[],
+): readonly string[] {
+	return settings.rememberTemplate ? recent : [starterPath(settings.templateFolder)];
+}
+
+/**
+ * What Add note offers: the templates, or `none`, an empty note, when there
+ * are no templates. Only then, or the prompt would have nothing to pick and no
+ * note could be made at all.
+ */
+export function templateChoices<T>(templates: readonly T[], none: T): T[] {
+	return templates.length > 0 ? [...templates] : [none];
 }

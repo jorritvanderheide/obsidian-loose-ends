@@ -47,6 +47,23 @@ export function titleProblem(title: string, folder: string, exists: (path: strin
 	return null;
 }
 
+/**
+ * What is wrong with creating a note from a pick, or null when nothing is.
+ *
+ * Checked against `name`, the name the note will really get, which a
+ * template that dates the name makes longer than what was `typed`. An empty
+ * field is still refused as empty, or a dated template would make a note
+ * named only after the day.
+ */
+export function pickProblem(
+	typed: string,
+	name: string,
+	folder: string,
+	exists: (path: string) => boolean,
+): TitleProblem | null {
+	return typed.trim() === '' ? 'empty' : titleProblem(name, folder, exists);
+}
+
 /** What to say about each problem, in the prompt, where a result would be. */
 export function titleMessage(problem: TitleProblem): string {
 	if (problem === 'empty') return 'A note needs a name.';

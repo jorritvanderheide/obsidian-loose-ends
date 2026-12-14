@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanFolder, notePath, titleMessage, titleProblem } from '../src/core/note';
+import { cleanFolder, notePath, pickProblem, titleMessage, titleProblem } from '../src/core/note';
 
 const nothingExists = () => false;
 
@@ -65,5 +65,18 @@ describe('cleanFolder', () => {
 	it('reads doubled slashes and backslashes as one slash', () => {
 		expect(cleanFolder('Notes//Daily')).toBe('Notes/Daily');
 		expect(cleanFolder('Notes\\Daily\\')).toBe('Notes/Daily');
+	});
+});
+
+describe('pickProblem', () => {
+	it('checks the name the note will get', () => {
+		const exists = (path: string) => path === 'Notes/Hanna 2026-09-30.md';
+		expect(pickProblem('Hanna', 'Hanna 2026-09-30', 'Notes', exists)).toBe('exists');
+		expect(pickProblem('Hanna', 'Hanna 2026-10-01', 'Notes', exists)).toBeNull();
+	});
+
+	// A dated template would otherwise make a note named only after the day.
+	it('refuses an empty field as empty, whatever the name would be', () => {
+		expect(pickProblem('  ', '2026-09-30', 'Notes', nothingExists)).toBe('empty');
 	});
 });

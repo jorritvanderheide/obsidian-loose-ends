@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
 	filedLabel,
+	INBOX_ROWS,
 	inboxLabel,
 	owedLabel,
 	readFilings,
 	RECENT_FOR,
 	recentlyFiled,
+	rowsShown,
 	unfiledNotes,
 	withFiling,
 	withoutFiling,
@@ -168,5 +170,21 @@ describe('inboxLabel', () => {
 		expect(inboxLabel('')).toBe('Unfiled');
 		expect(inboxLabel('  ')).toBe('Unfiled');
 		expect(inboxLabel('status/')).toBe('Unfiled');
+	});
+});
+
+describe('rowsShown', () => {
+	it('shows every note up to one past the limit', () => {
+		expect(rowsShown(INBOX_ROWS, false)).toBe(INBOX_ROWS);
+		expect(rowsShown(INBOX_ROWS + 1, false)).toBe(INBOX_ROWS + 1);
+	});
+
+	// "and 1 more" would take a row to say less than the note would.
+	it('stops at the limit once two or more would be left over', () => {
+		expect(rowsShown(INBOX_ROWS + 2, false)).toBe(INBOX_ROWS);
+	});
+
+	it('shows every note once expanded', () => {
+		expect(rowsShown(INBOX_ROWS + 5, true)).toBe(INBOX_ROWS + 5);
 	});
 });

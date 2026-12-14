@@ -8,7 +8,7 @@
 import { MarkdownRenderChild, MarkdownView, Menu, debounce, setIcon, type App, type TFile } from 'obsidian';
 import { fileNote } from '../commands/file-note';
 import type { Context } from '../context';
-import { INBOX_ROWS, filedLabel, inboxLabel, owedLabel, recentlyFiled, unfiledNotes, type InboxNote } from '../core/inbox';
+import { filedLabel, inboxLabel, owedLabel, recentlyFiled, rowsShown, unfiledNotes, type InboxNote } from '../core/inbox';
 import { inScope } from '../core/scope';
 import { activeAxes } from '../core/settings';
 import { inboxNotes, loadFilings, onInboxChange } from '../inbox';
@@ -100,9 +100,7 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 		open: true,
 	});
 	if (inbox) {
-		// Never "and 1 more": that line is a row's height, so it would cost what
-		// showing the note costs and say less.
-		const shown = expanded || unfiled.length <= INBOX_ROWS + 1 ? unfiled.length : INBOX_ROWS;
+		const shown = rowsShown(unfiled.length, expanded);
 		for (const { note, missing } of unfiled.slice(0, shown)) {
 			const row = noteRow(inbox, context, note, owedLabel(missing));
 			if (!row) continue;

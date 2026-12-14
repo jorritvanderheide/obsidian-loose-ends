@@ -31,6 +31,17 @@ export const RECENT_FOR = 7 * 24 * 60 * 60 * 1000;
 export const INBOX_ROWS = 10;
 
 /**
+ * How many of `count` unfiled notes the inbox shows: all of them once it has
+ * been expanded, and otherwise `INBOX_ROWS`.
+ *
+ * Never "and 1 more": that line is a row's height, so it would cost what
+ * showing the note costs and say less.
+ */
+export function rowsShown(count: number, expanded: boolean): number {
+	return expanded || count <= INBOX_ROWS + 1 ? count : INBOX_ROWS;
+}
+
+/**
  * What the inbox block calls the notes still owing an answer.
  *
  * The unfiled tag's own name, so the block and a tag tree call the same notes

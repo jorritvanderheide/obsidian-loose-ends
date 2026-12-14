@@ -9,6 +9,8 @@ import {
 	placeCursor,
 	STARTER_TEMPLATE,
 	starterPath,
+	templateChoices,
+	templateOrder,
 	templateName,
 } from '../src/core/template';
 
@@ -243,5 +245,30 @@ describe('dateIn, at the start of a name', () => {
 describe('starterPath', () => {
 	it('is Default.md in the template folder', () => {
 		expect(starterPath('Templates/')).toBe('Templates/Default.md');
+	});
+});
+
+describe('templateOrder', () => {
+	const recent = ['Templates/Meeting.md'];
+
+	it('is the recent picks while remembering', () => {
+		expect(templateOrder({ rememberTemplate: true, templateFolder: 'Templates' }, recent)).toEqual(recent);
+	});
+
+	it('puts the starter first when not remembering', () => {
+		expect(templateOrder({ rememberTemplate: false, templateFolder: 'Templates/' }, recent)).toEqual([
+			'Templates/Default.md',
+		]);
+	});
+});
+
+describe('templateChoices', () => {
+	it('offers the templates, and no empty note beside them', () => {
+		expect(templateChoices(['Default', 'Meeting'], 'none')).toEqual(['Default', 'Meeting']);
+	});
+
+	// Or there would be nothing to pick, and no note could be made.
+	it('offers an empty note when there are no templates', () => {
+		expect(templateChoices([], 'none')).toEqual(['none']);
 	});
 });

@@ -8,7 +8,17 @@ import type { Context } from '../context';
 import { cleanFolder, notePath } from '../core/note';
 import { withoutPrompts } from '../core/prompts';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
-import { datesName, isoDate, makeNote, placeCursor, STARTER_TEMPLATE, starterPath, templateName } from '../core/template';
+import {
+	datesName,
+	isoDate,
+	makeNote,
+	placeCursor,
+	STARTER_TEMPLATE,
+	starterPath,
+	templateChoices,
+	templateName,
+	templateOrder,
+} from '../core/template';
 import { syncMirror } from '../mirror';
 import { templateFiles } from '../templates';
 import type { Choice as OfferOf } from '../ui/choose';
@@ -69,10 +79,7 @@ export async function addNote(context: Context): Promise<void> {
 	const exists = (path: string) => context.app.vault.getAbstractFileByPath(path) !== null;
 
 	const recent = readRecent(context.app.loadLocalStorage(RECENT_KEY));
-	// Not remembering still puts one first: the starter, when it is there.
-	const order = context.settings.rememberTemplate
-		? recent
-		: [starterPath(context.settings.templateFolder)];
+	const order = templateOrder(context.settings, recent);
 	// Read up front, prompts already taken out (see `core/prompts.ts`), because
 	// a template that dates the name decides what the note will be called, and
 	// the prompt checks that name before anything is made.
@@ -98,10 +105,8 @@ export async function addNote(context: Context): Promise<void> {
 		label: templateName(file.path),
 		...(datesName(texts.get(file.path) ?? '') ? { description: 'Adds the date to the name' } : {}),
 	}));
-	// An empty note only when there is no template to offer, or the prompt
-	// would have nothing to pick and no note could be made at all.
 	const choices = byRecent(
-		templates.length > 0 ? templates : [{ value: { kind: 'none' }, label: 'No template', description: 'An empty note' }],
+		templateChoices(templates, { value: { kind: 'none' }, label: 'No template', description: 'An empty note' }),
 		(choice) => choiceKey(choice.value),
 		order,
 	);
