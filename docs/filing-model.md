@@ -19,8 +19,10 @@ A note is **filed** when every configured axis has a value on it
 asked. Nothing records it.
 
 No axes configured means every note is filed: nothing has been asked for, so
-nothing is owed. It also means the plugin writes no unfiled tag at all until
-somebody says what they want filed by.
+nothing is owed. It also means no note gets the unfiled tag until somebody
+says what they want filed by, and removing the last axis takes it off every
+note in scope. Only an empty **Unfiled tag** turns the tag off (`mirrorActive`
+in `core/settings.ts`).
 
 ## The unfiled tag is a mirror
 

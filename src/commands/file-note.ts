@@ -6,13 +6,13 @@
 import { Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
 import { answerUpdate, filedBy, missingAxes } from '../core/filing';
-import { activeAxes } from '../core/settings';
+import { activeAxes, mirrorActive } from '../core/settings';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
 import { canRewriteTags, readTags } from '../core/tags';
 import { cachedTags, editFrontmatter } from '../frontmatter';
 import { questionFor, type Axis } from '../core/vocabulary';
 import { logFiling } from '../inbox';
-import { activeNote, mirrorActive } from '../mirror';
+import { activeNote } from '../mirror';
 import { choose } from '../ui/choose';
 
 /**

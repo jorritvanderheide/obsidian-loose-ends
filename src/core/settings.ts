@@ -115,6 +115,18 @@ export function activeAxes(settings: Settings): Axis[] {
 }
 
 /**
+ * Whether the unfiled tag is kept in line at all. Only an empty Unfiled tag
+ * turns it off.
+ *
+ * No axes leaves it on: every note is filed then, so the tag comes off every
+ * note that still has it. Turned off with the last axis, it was left on every
+ * note that had it, and nothing took it off again.
+ */
+export function mirrorActive(settings: Pick<Settings, 'unfiledTag'>): boolean {
+	return settings.unfiledTag !== '';
+}
+
+/**
  * Everything in the settings that decides which notes get the unfiled tag,
  * as one value to compare: the axes in effect, the tag, and the two folders
  * that make up the scope.

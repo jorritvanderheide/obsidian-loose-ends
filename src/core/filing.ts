@@ -24,8 +24,9 @@ export function missingAxes(axes: readonly Axis[], tags: readonly string[]): Axi
  * Whether every required axis has been answered.
  *
  * No axes configured means every note is filed, which is the honest reading:
- * nothing has been asked for, so nothing is owed. It also means the plugin
- * writes no mirror at all until somebody says what they want filed by.
+ * nothing has been asked for, so nothing is owed. It also means no note gets
+ * the mirror until somebody says what they want filed by, and removing the
+ * last axis takes it off every note.
  */
 export function isFiled(axes: readonly Axis[], tags: readonly string[]): boolean {
 	return missingAxes(axes, tags).length === 0;

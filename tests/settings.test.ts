@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { activeAxes, DEFAULT_SETTINGS, loadSettings, mirrorKey, readAxes, SETTINGS_VERSION, type Settings } from '../src/core/settings';
+import { mirrorUpdate } from '../src/core/filing';
+import {
+	activeAxes,
+	DEFAULT_SETTINGS,
+	loadSettings,
+	mirrorActive,
+	mirrorKey,
+	readAxes,
+	SETTINGS_VERSION,
+	type Settings,
+} from '../src/core/settings';
 
 describe('readAxes', () => {
 	it('reads a well formed axis', () => {
@@ -57,6 +67,23 @@ describe('activeAxes', () => {
 			],
 		};
 		expect(activeAxes(settings)).toEqual([{ namespace: 'domain', values: ['phd'] }]);
+	});
+});
+
+describe('mirrorActive', () => {
+	const base: Settings = { ...DEFAULT_SETTINGS, axes: [{ namespace: 'domain', values: ['phd'] }] };
+
+	it('is off only when the unfiled tag is empty', () => {
+		expect(mirrorActive({ ...base, unfiledTag: '' })).toBe(false);
+		expect(mirrorActive({ ...base, unfiledTag: 'inbox' })).toBe(true);
+	});
+
+	// Removing the last axis files every note, so the sweep after it has to run
+	// and take the tag off. Off here, it stopped first and left the tag on.
+	it('stays on with no axes, so the tag comes off every note', () => {
+		const settings: Settings = { ...DEFAULT_SETTINGS, axes: [], unfiledTag: 'inbox' };
+		expect(mirrorActive(settings)).toBe(true);
+		expect(mirrorUpdate(activeAxes(settings), ['inbox', 'project'], settings.unfiledTag)).toEqual(['project']);
 	});
 });
 

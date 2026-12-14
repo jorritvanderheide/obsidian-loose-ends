@@ -6,13 +6,8 @@
 import { TFile, type App } from 'obsidian';
 import { mirrorUpdate } from './core/filing';
 import { inScope } from './core/scope';
-import { activeAxes, type Settings } from './core/settings';
+import { activeAxes, mirrorActive, type Settings } from './core/settings';
 import { cachedTags, editFrontmatter } from './frontmatter';
-
-/** Whether the mirror is doing anything at all under these settings. */
-export function mirrorActive(settings: Settings): boolean {
-	return settings.unfiledTag !== '' && activeAxes(settings).length > 0;
-}
 
 /**
  * Bring one note's mirror in line with its tags, writing only if it differs.

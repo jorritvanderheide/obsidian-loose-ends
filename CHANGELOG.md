@@ -3,6 +3,10 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- Removing your last axis now takes the unfiled tag off your notes. Before, the tag stayed on every note that had it, and **Refresh tags** said every note was already up to date. Notes that still have the tag from before lose it the next time Obsidian starts.
+
 ## 1.6.2
 
 - File note now says "Filed." when your answer files the note. It read the note's tags before Obsidian had caught up with the answer, so the note still looked unfiled and the message was skipped.
