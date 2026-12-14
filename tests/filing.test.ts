@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerUpdate, filedBy, isFiled, mirrorIsCurrent, mirrorUpdate, missingAxes, withMirror } from '../src/core/filing';
+import { answerUpdate, filedBy, filedNotice, isFiled, mirrorIsCurrent, mirrorUpdate, missingAxes, withMirror } from '../src/core/filing';
 import type { Axis } from '../src/core/vocabulary';
 
 const domain: Axis = { namespace: 'domain', values: ['phd', 'vault', 'personal'] };
@@ -179,5 +179,17 @@ describe('filedBy', () => {
 
 	it('is false with no axes, since nothing is owed', () => {
 		expect(filedBy([], [], ['source/own'])).toBe(false);
+	});
+});
+
+describe('filedNotice', () => {
+	// Said for the answer, not for the tag: a vault with no unfiled tag files
+	// notes too, and was never told so.
+	it('says Filed. once nothing is missing, with or without an unfiled tag', () => {
+		expect(filedNotice(axes, ['domain/phd', 'source/ai'])).toBe('Filed.');
+	});
+
+	it('says nothing while an answer is missing', () => {
+		expect(filedNotice(axes, ['domain/phd'])).toBeNull();
 	});
 });

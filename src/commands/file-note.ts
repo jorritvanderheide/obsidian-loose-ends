@@ -5,8 +5,8 @@
 
 import { Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
-import { answerUpdate, filedBy, missingAxes } from '../core/filing';
-import { activeAxes, mirrorActive } from '../core/settings';
+import { answerUpdate, filedBy, filedNotice, missingAxes } from '../core/filing';
+import { activeAxes } from '../core/settings';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
 import { canRewriteTags, readTags } from '../core/tags';
 import { cachedTags, editFrontmatter } from '../frontmatter';
@@ -114,8 +114,8 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 		tags = written;
 	}
 
-	const left = missingAxes(axes, tags);
-	if (left.length === 0 && mirrorActive(context.settings)) new Notice('Filed.');
+	const notice = filedNotice(axes, tags);
+	if (notice !== null) new Notice(notice);
 }
 
 /** Change one axis on a note, the one given or the one open, whether or not it was already answered. */

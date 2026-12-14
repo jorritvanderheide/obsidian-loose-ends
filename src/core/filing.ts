@@ -99,3 +99,14 @@ export function answerUpdate(
 export function filedBy(axes: readonly Axis[], before: readonly string[], after: readonly string[]): boolean {
 	return !isFiled(axes, before) && isFiled(axes, after);
 }
+
+/**
+ * What File note says when it stops: "Filed." once nothing is missing, or
+ * null while an answer still is, because a question was dismissed.
+ *
+ * Said for the answers, whether or not an unfiled tag came off. It used to
+ * wait for the tag, so a vault without one was never told a note was filed.
+ */
+export function filedNotice(axes: readonly Axis[], tags: readonly string[]): string | null {
+	return isFiled(axes, tags) ? 'Filed.' : null;
+}
