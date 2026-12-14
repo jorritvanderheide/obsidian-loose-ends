@@ -4,6 +4,7 @@ import {
 	namespaceAdvice,
 	normaliseNamespace,
 	normaliseValue,
+	normaliseValues,
 	questionFor,
 	strayTags,
 	typedNamespace,
@@ -136,5 +137,13 @@ describe('normaliseValue', () => {
 	it('strips slashes at either end and collapses doubled ones', () => {
 		expect(normaliseValue(' /phd//wp1/ ')).toBe('phd/wp1');
 		expect(normaliseValue('/')).toBe('');
+	});
+});
+
+describe('normaliseValues', () => {
+	// The settings tab and loading both read values through this, so a value
+	// typed twice is stored once, the way it loads.
+	it('normalises each, and leaves out what is not text, empty or repeated', () => {
+		expect(normaliseValues([' phd ', 'phd', '/', 3, 'vault/'])).toEqual(['phd', 'vault']);
 	});
 });

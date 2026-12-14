@@ -1,6 +1,7 @@
 import { PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
 import type LooseEndsPlugin from '../main';
-import { namespaceAdvice, normaliseValue, typedNamespace } from '../core/vocabulary';
+import { bareTag } from '../core/tags';
+import { namespaceAdvice, normaliseValues, typedNamespace } from '../core/vocabulary';
 
 export class LooseEndsSettingTab extends PluginSettingTab {
 	constructor(
@@ -78,10 +79,7 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 											.setPlaceholder('Values, like work, personal')
 											.setValue(axis.values.join(', '))
 											.onChange(async (value) => {
-												axis.values = value
-													.split(',')
-													.map((entry) => normaliseValue(entry))
-													.filter((entry) => entry !== '');
+												axis.values = normaliseValues(value.split(','));
 												await this.plugin.saveSettings();
 											}),
 									);
@@ -114,7 +112,7 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 		if (key === 'notesFolder') settings.notesFolder = text;
 		else if (key === 'templateFolder') settings.templateFolder = text;
 		else if (key === 'rememberTemplate') settings.rememberTemplate = value === true;
-		else if (key === 'unfiledTag') settings.unfiledTag = text.replace(/^#+/, '');
+		else if (key === 'unfiledTag') settings.unfiledTag = bareTag(text);
 		await this.plugin.saveSettings();
 	}
 }

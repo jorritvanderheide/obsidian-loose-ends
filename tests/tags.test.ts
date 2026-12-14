@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canRewriteTags, isUnder, readTags, tagFor, withTag, withValue, withoutNamespace, withoutTag } from '../src/core/tags';
+import { bareTag, canRewriteTags, isUnder, readTags, tagFor, withTag, withValue, withoutNamespace, withoutTag } from '../src/core/tags';
 
 describe('readTags', () => {
 	it('reads a list', () => {
@@ -54,6 +54,13 @@ describe('withoutTag and withoutNamespace', () => {
 
 	it('removes the namespace, its values and its nested values', () => {
 		expect(withoutNamespace(['domain', 'domain/phd', 'domain/phd/wp1', 'source/ai'], 'domain')).toEqual(['source/ai']);
+	});
+});
+
+describe('bareTag', () => {
+	it('trims a tag and takes off a leading #', () => {
+		expect(bareTag(' #status/unfiled ')).toBe('status/unfiled');
+		expect(bareTag('##inbox')).toBe('inbox');
 	});
 });
 

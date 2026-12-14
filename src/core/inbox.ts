@@ -6,6 +6,7 @@
 // whether a filed note is shown as recent. It never decides that one is filed.
 
 import { isFiled, missingAxes } from './filing';
+import { bareTag } from './tags';
 import type { Axis } from './vocabulary';
 
 /** A note as the inbox needs it, read off the vault by the caller. */
@@ -38,7 +39,7 @@ export const INBOX_ROWS = 10;
  * there is no tag, or nothing left of it.
  */
 export function inboxLabel(unfiledTag: string): string {
-	const word = unfiledTag.trim().replace(/^#+/, '').split('/').pop()?.trim() ?? '';
+	const word = bareTag(unfiledTag).split('/').pop()?.trim() ?? '';
 	return word === '' ? 'Unfiled' : word.charAt(0).toUpperCase() + word.slice(1);
 }
 

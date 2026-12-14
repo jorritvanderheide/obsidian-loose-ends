@@ -7,7 +7,7 @@
 // way in was typing frontmatter by hand, which made the first typo a matter of
 // time and one that would not show up until the tag tree came apart.
 
-import { isUnder, tagFor } from './tags';
+import { bareTag, isUnder, tagFor } from './tags';
 
 export interface Axis {
 	/**
@@ -73,7 +73,7 @@ export function questionFor(axis: Axis, tags: readonly string[]): string {
  * and changing it here would change which tags answer the axis.
  */
 export function normaliseNamespace(raw: string): string {
-	return raw.trim().replace(/^#+/, '').replace(/\/+$/, '').replace(/\s+/g, '-');
+	return bareTag(raw).replace(/\/+$/, '').replace(/\s+/g, '-');
 }
 
 /**
@@ -109,4 +109,14 @@ export function namespaceAdvice(field: string, saved: string): string | null {
  */
 export function normaliseValue(raw: string): string {
 	return raw.trim().replace(/\/{2,}/g, '/').replace(/^\/+|\/+$/g, '');
+}
+
+/**
+ * An axis's values as they are stored: each one normalised, in the order
+ * given, with anything that isn't text, anything left empty and repeats left
+ * out.
+ */
+export function normaliseValues(raw: readonly unknown[]): string[] {
+	const values = raw.filter((value): value is string => typeof value === 'string').map((value) => normaliseValue(value));
+	return [...new Set(values.filter((value) => value !== ''))];
 }

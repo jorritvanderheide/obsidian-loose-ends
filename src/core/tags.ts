@@ -19,10 +19,18 @@ export function readTags(value: unknown): string[] {
 	for (const entry of raw) {
 		const text = scalarText(entry);
 		if (text === null) continue;
-		const tag = text.trim().replace(/^#+/, '');
+		const tag = bareTag(text);
 		if (tag !== '' && !out.includes(tag)) out.push(tag);
 	}
 	return out;
+}
+
+/**
+ * A tag as frontmatter and the settings hold it: trimmed, with no leading `#`.
+ * The `#` is how a tag is written in the body, and `#inbox` means `inbox`.
+ */
+export function bareTag(text: string): string {
+	return text.trim().replace(/^#+/, '');
 }
 
 /** A scalar's text, or null for an empty entry or one that holds more than text. */

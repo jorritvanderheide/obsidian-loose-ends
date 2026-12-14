@@ -15,7 +15,8 @@
 
 import { cleanFolder } from './note';
 import type { Axis } from './vocabulary';
-import { normaliseNamespace, normaliseValue } from './vocabulary';
+import { bareTag } from './tags';
+import { normaliseNamespace, normaliseValues } from './vocabulary';
 
 /**
  * Stamped on every save, and bumped when a saved key is renamed or changes
@@ -79,12 +80,10 @@ export function readAxes(value: unknown): Axis[] {
 		const raw = entry as Record<string, unknown>;
 		const namespace = normaliseNamespace(asString(raw.namespace, ''));
 		if (namespace === '' || seen.has(namespace)) continue;
-		const values = Array.isArray(raw.values)
-			? raw.values.filter((v): v is string => typeof v === 'string').map((v) => normaliseValue(v)).filter((v) => v !== '')
-			: [];
+		const values = Array.isArray(raw.values) ? normaliseValues(raw.values) : [];
 		if (values.length === 0) continue;
 		seen.add(namespace);
-		out.push({ namespace, values: [...new Set(values)] });
+		out.push({ namespace, values });
 	}
 	return out;
 }
@@ -99,7 +98,7 @@ export function loadSettings(data: unknown): Settings {
 		rememberTemplate:
 			typeof raw.rememberTemplate === 'boolean' ? raw.rememberTemplate : DEFAULT_SETTINGS.rememberTemplate,
 		axes: readAxes(raw.axes),
-		unfiledTag: asString(raw.unfiledTag, DEFAULT_SETTINGS.unfiledTag).replace(/^#+/, ''),
+		unfiledTag: bareTag(asString(raw.unfiledTag, DEFAULT_SETTINGS.unfiledTag)),
 	};
 }
 
