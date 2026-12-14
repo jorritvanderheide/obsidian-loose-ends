@@ -1,18 +1,15 @@
 // The template folder, for the two things that read it: Add note, which offers
 // its files, and the ghost text, which draws what they ask.
 
-import { TFile, TFolder, normalizePath, type App } from 'obsidian';
-import { cleanFolder } from './core/note';
+import type { App, TFile } from 'obsidian';
 import { readPrompts, type TemplatePrompts } from './core/prompts';
+import { isTemplate } from './core/template';
 
-/** The templates on offer: every markdown file directly in the template folder. */
+/** The templates on offer: every markdown file directly in the template folder (`isTemplate`). */
 export function templateFiles(app: App, templateFolder: string): TFile[] {
-	const folder = cleanFolder(templateFolder);
-	if (folder === '') return [];
-	const found = app.vault.getAbstractFileByPath(normalizePath(folder));
-	if (!(found instanceof TFolder)) return [];
-	return found.children
-		.filter((child): child is TFile => child instanceof TFile && child.extension === 'md')
+	return app.vault
+		.getMarkdownFiles()
+		.filter((file) => isTemplate(file.path, templateFolder))
 		.sort((a, b) => a.basename.localeCompare(b.basename));
 }
 

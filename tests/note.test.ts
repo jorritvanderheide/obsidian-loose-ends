@@ -59,4 +59,11 @@ describe('cleanFolder', () => {
 		expect(cleanFolder('  /Notes/  ')).toBe('Notes');
 		expect(cleanFolder('/')).toBe('');
 	});
+
+	// The way Obsidian's normalizePath reads a path, so a folder typed like
+	// this is the one Obsidian finds, and every check agrees on it.
+	it('reads doubled slashes and backslashes as one slash', () => {
+		expect(cleanFolder('Notes//Daily')).toBe('Notes/Daily');
+		expect(cleanFolder('Notes\\Daily\\')).toBe('Notes/Daily');
+	});
 });

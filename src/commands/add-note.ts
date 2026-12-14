@@ -3,7 +3,7 @@
 // Nothing is asked here but a name and a shape. A template may carry the tags
 // it is certain of, and whatever is still unanswered is what the mirror reports.
 
-import { MarkdownView, Notice, TFile, normalizePath } from 'obsidian';
+import { MarkdownView, Notice, TFile } from 'obsidian';
 import type { Context } from '../context';
 import { cleanFolder, notePath } from '../core/note';
 import { withoutPrompts } from '../core/prompts';
@@ -39,9 +39,8 @@ function choiceKey(choice: Choice): string {
 
 async function ensureFolder(context: Context, folder: string): Promise<void> {
 	if (folder === '') return;
-	const path = normalizePath(folder);
-	if (context.app.vault.getAbstractFileByPath(path) === null) {
-		await context.app.vault.createFolder(path);
+	if (context.app.vault.getAbstractFileByPath(folder) === null) {
+		await context.app.vault.createFolder(folder);
 	}
 }
 

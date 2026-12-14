@@ -2,6 +2,7 @@
 
 import { cleanFolder } from './note';
 import { titleHeading } from './prompts';
+import { inFolder } from './scope';
 
 const TITLE = /\{\{\s*title\s*\}\}/gi;
 /**
@@ -153,9 +154,8 @@ export function placeCursor(text: string): { text: string; fromEnd: number | nul
  * of date.
  */
 export function isTemplate(path: string, templateFolder: string): boolean {
-	const folder = cleanFolder(templateFolder);
-	if (folder === '' || !path.startsWith(`${folder}/`) || !path.endsWith('.md')) return false;
-	return !path.slice(folder.length + 1).includes('/');
+	if (!inFolder(path, templateFolder) || !path.endsWith('.md')) return false;
+	return !path.slice(cleanFolder(templateFolder).length + 1).includes('/');
 }
 
 /** The name a template file is offered under: its basename, without `.md`. */

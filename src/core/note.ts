@@ -9,9 +9,21 @@ const ILLEGAL = /[\\/:*?"<>|#^[\]]/;
 
 export type TitleProblem = 'empty' | 'illegal' | 'exists';
 
-/** The folder path with any trailing slashes taken off. */
+/**
+ * A folder setting as a vault path: trimmed, every run of slashes or
+ * backslashes one slash, none at either end, and '' for the vault's root.
+ *
+ * Read the way Obsidian's `normalizePath` reads it, which is what finds the
+ * folder in the vault. Cleaned any other way, `Notes//Daily` was a folder
+ * Obsidian made notes in and a scope that held none of them.
+ */
 export function cleanFolder(folder: string): string {
-	return folder.trim().replace(/^\/+/, '').replace(/\/+$/, '');
+	return folder
+		.trim()
+		.replace(/[\\/]+/g, '/')
+		.replace(/^\/|\/$/g, '')
+		.replace(/\u00A0|\u202F/g, ' ')
+		.normalize('NFC');
 }
 
 /** The path a note with this title gets. */

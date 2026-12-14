@@ -3,9 +3,14 @@
 import { cleanFolder } from './note';
 import type { Settings } from './settings';
 
-/** Whether `path` is inside `folder`, matched as a whole folder name. */
-function inFolder(path: string, folder: string): boolean {
-	return path.startsWith(`${folder}/`);
+/**
+ * Whether `path` is inside the folder a setting names, at any depth, matched
+ * as a whole folder name. An empty setting names no folder, so it holds
+ * nothing.
+ */
+export function inFolder(path: string, folder: string): boolean {
+	const clean = cleanFolder(folder);
+	return clean !== '' && path.startsWith(`${clean}/`);
 }
 
 /**
@@ -21,8 +26,6 @@ function inFolder(path: string, folder: string): boolean {
  * and a tag written into one is copied into every note made from it.
  */
 export function inScope(path: string, settings: Pick<Settings, 'notesFolder' | 'templateFolder'>): boolean {
-	const templates = cleanFolder(settings.templateFolder);
-	if (templates !== '' && inFolder(path, templates)) return false;
-	const notes = cleanFolder(settings.notesFolder);
-	return notes === '' || inFolder(path, notes);
+	if (inFolder(path, settings.templateFolder)) return false;
+	return cleanFolder(settings.notesFolder) === '' || inFolder(path, settings.notesFolder);
 }

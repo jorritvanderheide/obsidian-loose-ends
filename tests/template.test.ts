@@ -15,6 +15,7 @@ describe('isTemplate', () => {
 	it('is a markdown file directly in the template folder', () => {
 		expect(isTemplate('Templates/Notes/MOC.md', 'Templates/Notes')).toBe(true);
 		expect(isTemplate('Templates/Notes/MOC.md', 'Templates/Notes/')).toBe(true);
+		expect(isTemplate('Templates/Notes/MOC.md', 'Templates//Notes')).toBe(true);
 	});
 
 	it('is not one in a subfolder, in another folder, or of another kind', () => {
