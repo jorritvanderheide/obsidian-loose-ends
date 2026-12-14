@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-	isKnown,
 	namespaceAdvice,
 	normaliseNamespace,
 	normaliseValue,
@@ -37,6 +36,10 @@ describe('valueOf', () => {
 		expect(valueOf(domain, ['domain/coding'])).toBeNull();
 	});
 
+	it('compares the case too', () => {
+		expect(valueOf(domain, ['domain/PHD'])).toBeNull();
+	});
+
 	it('offers values in configured order, not alphabetical', () => {
 		expect(valueOf(domain, ['domain/personal', 'domain/phd'])).toBe('phd');
 	});
@@ -70,14 +73,6 @@ describe('questionFor', () => {
 		expect(questionFor(domain, ['domain/phd/wp1', 'domain/coding'])).toBe(
 			"Which domain? domain/phd/wp1, domain/coding aren't among the values you listed, and the one you pick replaces them.",
 		);
-	});
-});
-
-describe('isKnown', () => {
-	it('compares values exactly', () => {
-		expect(isKnown(domain, 'phd')).toBe(true);
-		expect(isKnown(domain, 'phd/wp1')).toBe(false);
-		expect(isKnown(domain, 'PHD')).toBe(false);
 	});
 });
 

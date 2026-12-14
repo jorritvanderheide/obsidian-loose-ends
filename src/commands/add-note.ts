@@ -21,7 +21,7 @@ import {
 } from '../core/template';
 import { syncMirror } from '../mirror';
 import { templateFiles } from '../templates';
-import type { Choice as OfferOf } from '../ui/choose';
+import type { Choice } from '../ui/choose';
 import { promptForNote } from '../ui/prompt';
 
 /**
@@ -32,9 +32,7 @@ import { promptForNote } from '../ui/prompt';
  * my mind". The two meant the same thing for one revision of this file, and an
  * escaped picker silently made an empty note.
  */
-type Choice = { kind: 'none' } | { kind: 'template'; file: TFile };
-
-type Offer = OfferOf<Choice>;
+type TemplatePick = { kind: 'none' } | { kind: 'template'; file: TFile };
 
 /**
  * Where the order templates were last picked in is kept: this vault, this
@@ -43,7 +41,7 @@ type Offer = OfferOf<Choice>;
 const RECENT_KEY = 'loose-ends-recent-templates';
 
 /** A choice as the history knows it. No path is empty, so no template cannot collide with one. */
-function choiceKey(choice: Choice): string {
+function choiceKey(choice: TemplatePick): string {
 	return choice.kind === 'none' ? '' : choice.file.path;
 }
 
@@ -95,12 +93,12 @@ export async function addNote(context: Context): Promise<void> {
 		new Notice(`Loose Ends couldn't read the templates: ${reason(error)}`);
 		return;
 	}
-	const textOf = (choice: Choice) => (choice.kind === 'template' ? (texts.get(choice.file.path) ?? '') : '');
+	const textOf = (choice: TemplatePick) => (choice.kind === 'template' ? (texts.get(choice.file.path) ?? '') : '');
 	const today = isoDate(new Date());
-	const made = (typed: string, choice: Choice) =>
+	const made = (typed: string, choice: TemplatePick) =>
 		choice.kind === 'template' ? makeNote(textOf(choice), typed, today) : { name: typed.trim(), text: '' };
 
-	const templates: Offer[] = files.map((file) => ({
+	const templates: Choice<TemplatePick>[] = files.map((file) => ({
 		value: { kind: 'template', file },
 		label: templateName(file.path),
 		...(datesName(texts.get(file.path) ?? '') ? { description: 'Adds the date to the name' } : {}),

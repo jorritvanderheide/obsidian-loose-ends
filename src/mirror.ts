@@ -36,10 +36,8 @@ export async function syncMirror(app: App, file: TFile, settings: Settings): Pro
 
 /** Bring every note in scope in line. For after the vocabulary changes. */
 export async function sweepMirror(app: App, settings: Settings): Promise<number> {
-	if (!mirrorActive(settings)) return 0;
 	let changed = 0;
 	for (const file of app.vault.getMarkdownFiles()) {
-		if (!inScope(file.path, settings)) continue;
 		if (await syncMirror(app, file, settings)) changed += 1;
 	}
 	return changed;

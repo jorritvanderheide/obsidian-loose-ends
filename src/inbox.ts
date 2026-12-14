@@ -53,25 +53,20 @@ export function logFiling(app: App, path: string): void {
 	saveFilings(app, withFiling(loadFilings(app), path, Date.now()));
 }
 
-/**
- * Keeps the filing log in step with notes that move or go.
- *
- * What goes into the log is written where a note is filed, by File note and
- * the Set commands (`logFiling`). Watching every change instead logged a note
- * filed on another device the moment a sync or a git pull brought it in, and
- * a note read again after Obsidian started as though it had just been filed.
- */
-export class FilingLog {
-	constructor(private readonly app: App) {}
+// The two below keep the filing log in step with notes that move or go. What
+// goes into it is written where a note is filed, by File note and the Set
+// commands (`logFiling`). Watching every change instead logged a note filed on
+// another device the moment a sync or a git pull brought it in, and a note
+// read again after Obsidian started as though it had just been filed.
 
-	/** A note moved. Its filing follows it, and moving it is not filing it. */
-	renamed(file: TFile, from: string): void {
-		const log = loadFilings(this.app);
-		if (log.some((entry) => entry.path === from)) saveFilings(this.app, withRename(log, from, file.path));
-	}
+/** A note moved. Its filing follows it, and moving it is not filing it. */
+export function filingRenamed(app: App, from: string, to: string): void {
+	const log = loadFilings(app);
+	if (log.some((entry) => entry.path === from)) saveFilings(app, withRename(log, from, to));
+}
 
-	deleted(path: string): void {
-		const log = loadFilings(this.app);
-		if (log.some((entry) => entry.path === path)) saveFilings(this.app, withoutFiling(log, path));
-	}
+/** A note was deleted, so a new note made at its path doesn't inherit its filing. */
+export function filingDeleted(app: App, path: string): void {
+	const log = loadFilings(app);
+	if (log.some((entry) => entry.path === path)) saveFilings(app, withoutFiling(log, path));
 }

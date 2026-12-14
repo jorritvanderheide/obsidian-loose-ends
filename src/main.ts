@@ -6,7 +6,7 @@ import type { TemplatePrompts } from './core/prompts';
 import { inScope } from './core/scope';
 import { activeAxes, loadSettings, mirrorKey, type Settings } from './core/settings';
 import { isTemplate } from './core/template';
-import { announceInboxChange, FilingLog } from './inbox';
+import { announceInboxChange, filingDeleted, filingRenamed } from './inbox';
 import { syncMirror, sweepMirror } from './mirror';
 import { templatePrompts } from './templates';
 import { ghosts, redrawGhosts } from './ui/ghost';
@@ -38,8 +38,6 @@ export default class LooseEndsPlugin extends Plugin {
 	/** What the last sweep checked against (`mirrorKey`), to notice it changing. */
 	private sweptFor: string | null = null;
 	private settingTab = new LooseEndsSettingTab(this.app, this);
-	/** Keeps the inbox block's Recently filed in step with notes that move or go. */
-	private filings = new FilingLog(this.app);
 
 	async onload(): Promise<void> {
 		const data: unknown = await this.loadData();
@@ -107,14 +105,14 @@ export default class LooseEndsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on('delete', (file) => {
 					changed(file.path);
-					this.filings.deleted(file.path);
+					filingDeleted(this.app, file.path);
 				}),
 			);
 			this.registerEvent(
 				this.app.vault.on('rename', (file, old) => {
 					changed(file.path);
 					changed(old);
-					if (file instanceof TFile) this.filings.renamed(file, old);
+					if (file instanceof TFile) filingRenamed(this.app, old, file.path);
 				}),
 			);
 			if (data === null) void this.firstRun();

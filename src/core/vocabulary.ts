@@ -34,11 +34,6 @@ export function valueOf(axis: Axis, tags: readonly string[]): string | null {
 	return null;
 }
 
-/** Whether this axis knows a value, compared exactly. */
-export function isKnown(axis: Axis, value: string): boolean {
-	return axis.values.includes(value);
-}
-
 /**
  * Tags under this namespace that the axis does not know.
  *

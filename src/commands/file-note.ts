@@ -38,11 +38,12 @@ const UNREADABLE_TAGS =
  * otherwise file the wrong one without a sign.
  */
 async function answer(context: Context, file: TFile, axis: Axis): Promise<string[] | null> {
-	if (!canRewriteTags(cachedTags(context.app, file))) {
+	const cached = cachedTags(context.app, file);
+	if (!canRewriteTags(cached)) {
 		new Notice(UNREADABLE_TAGS);
 		return null;
 	}
-	const question = questionFor(axis, readTags(cachedTags(context.app, file)));
+	const question = questionFor(axis, readTags(cached));
 	const recent = readRecent(context.app.loadLocalStorage(recentKey(axis)));
 	const picked = await choose(
 		context.app,
@@ -85,7 +86,8 @@ function noNoteNotice(context: Context): void {
 
 /** File a note: the one given, or the one open. */
 export async function fileNote(context: Context, target?: TFile): Promise<void> {
-	if (activeAxes(context.settings).length === 0) {
+	const axes = activeAxes(context.settings);
+	if (axes.length === 0) {
 		new Notice('Loose Ends has no axes yet. Add one in its settings to say what every note needs.');
 		return;
 	}
@@ -96,7 +98,7 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 	}
 
 	let tags = readTags(cachedTags(context.app, file));
-	const missing = missingAxes(activeAxes(context.settings), tags);
+	const missing = missingAxes(axes, tags);
 	if (missing.length === 0) {
 		new Notice('This note is already filed.');
 		return;
@@ -112,7 +114,7 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 		tags = written;
 	}
 
-	const left = missingAxes(activeAxes(context.settings), tags);
+	const left = missingAxes(axes, tags);
 	if (left.length === 0 && mirrorActive(context.settings)) new Notice('Filed.');
 }
 
