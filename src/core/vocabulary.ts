@@ -91,7 +91,10 @@ export function typedNamespace(raw: string): string | null {
  */
 export function namespaceAdvice(field: string, saved: string): string | null {
 	if (typedNamespace(field) !== null) return null;
-	const instead = 'For a tag like domain/work/project-x, add work/project-x to the values of domain instead.';
+	// In the names typed: `domain/phd` gives `domain` and `phd/`.
+	const nested = normaliseNamespace(field).replace(/^\/+/, '').replace(/\/{2,}/g, '/');
+	const at = nested.indexOf('/');
+	const instead = `For answers under ${nested}, add values that start with ${nested.slice(at + 1)}/ to the ${nested.slice(0, at)} axis instead.`;
 	return normaliseNamespace(field) === saved
 		? `This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. ${instead}`
 		: `A top-level tag can't have a slash in it, so this one isn't saved. ${instead}`;

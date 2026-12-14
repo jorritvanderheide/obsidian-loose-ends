@@ -111,7 +111,13 @@ describe('namespaceAdvice', () => {
 
 	it('says a typed slash is not saved', () => {
 		expect(namespaceAdvice('domain/phd', 'domain')).toBe(
-			"A top-level tag can't have a slash in it, so this one isn't saved. For a tag like domain/work/project-x, add work/project-x to the values of domain instead.",
+			"A top-level tag can't have a slash in it, so this one isn't saved. For answers under domain/phd, add values that start with phd/ to the domain axis instead.",
+		);
+	});
+
+	it('names your own axes in the advice, a doubled slash read as one', () => {
+		expect(namespaceAdvice('topic//ml', 'topic')).toBe(
+			"A top-level tag can't have a slash in it, so this one isn't saved. For answers under topic/ml, add values that start with ml/ to the topic axis instead.",
 		);
 	});
 
@@ -119,7 +125,7 @@ describe('namespaceAdvice', () => {
 	// advice says nothing was changed.
 	it('says a saved slash is still used as saved', () => {
 		expect(namespaceAdvice('domain/phd', 'domain/phd')).toBe(
-			"This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. For a tag like domain/work/project-x, add work/project-x to the values of domain instead.",
+			"This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. For answers under domain/phd, add values that start with phd/ to the domain axis instead.",
 		);
 	});
 });
