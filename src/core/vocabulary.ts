@@ -8,7 +8,11 @@
 // time and one that would not show up until the tag tree came apart.
 
 export interface Axis {
-	/** The tag namespace, with no slashes of its own: `domain`, `source`. */
+	/**
+	 * The tag namespace: `domain`, `source`. One typed in the settings has no
+	 * slash of its own (`typedNamespace`). One saved before that was refused
+	 * may have, and is read as it was saved.
+	 */
 	namespace: string;
 	/** Every value the axis accepts. The suggester offers recent picks first, then these in order. */
 	values: string[];
@@ -67,9 +71,39 @@ export function questionFor(axis: Axis, tags: readonly string[]): string {
 	return `${asked} ${strays.join(', ')} ${them}, and the one you pick replaces ${strays.length === 1 ? 'it' : 'them'}.`;
 }
 
-/** A namespace as it is stored: no `#`, no slashes, no surrounding space. */
+/**
+ * A namespace as it is loaded: no `#`, no trailing slash, no surrounding
+ * space. A slash inside it is kept, because a released version could save one,
+ * and changing it here would change which tags answer the axis.
+ */
 export function normaliseNamespace(raw: string): string {
 	return raw.trim().replace(/^#+/, '').replace(/\/+$/, '').replace(/\s+/g, '-');
+}
+
+/**
+ * A namespace as it is typed into the settings, with no slash at either end,
+ * or null when it has one inside it.
+ *
+ * Refused, because a slash inside makes one axis sit under another. With
+ * `domain` and `domain/phd`, answering `domain` takes every tag under
+ * `domain/` off, the answers to `domain/phd` with them. A nested value says
+ * the same thing without that: `phd/wp1` on `domain`.
+ */
+export function typedNamespace(raw: string): string | null {
+	const namespace = normaliseNamespace(raw).replace(/^\/+/, '');
+	return namespace.includes('/') ? null : namespace;
+}
+
+/**
+ * What the settings say under an axis whose top-level tag field holds
+ * `field` while `saved` is in effect, or null when there is nothing to say.
+ */
+export function namespaceAdvice(field: string, saved: string): string | null {
+	if (typedNamespace(field) !== null) return null;
+	const instead = 'For a tag like domain/work/project-x, add work/project-x to the values of domain instead.';
+	return normaliseNamespace(field) === saved
+		? `This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. ${instead}`
+		: `A top-level tag can't have a slash in it, so this one isn't saved. ${instead}`;
 }
 
 /**

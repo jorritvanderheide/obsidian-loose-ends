@@ -6,6 +6,7 @@ breaking is in [Compatibility](docs/compatibility.md).
 ## Unreleased
 
 - Removing your last axis now takes the unfiled tag off your notes. Before, the tag stayed on every note that had it, and **Refresh tags** said every note was already up to date. Notes that still have the tag from before lose it the next time Obsidian starts.
+- An axis's top-level tag can no longer have a slash in it, like `domain/phd`. With the axes `domain` and `domain/phd`, answering `domain` took the `domain/phd` answers off your notes. When you type one, the settings now say why and don't save it. A leading slash is taken off. An axis you saved with a slash before keeps working as it was, and the settings say that under it.
 
 ## 1.6.2
 

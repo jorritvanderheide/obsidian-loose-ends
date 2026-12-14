@@ -28,6 +28,12 @@ describe('readAxes', () => {
 		expect(readAxes([{ namespace: '  ', values: ['a'] }])).toEqual([]);
 	});
 
+	// Typing one is refused now (`typedNamespace`), but one already saved has
+	// to go on answering the axis it answered, so loading leaves it alone.
+	it('keeps a slash inside a saved namespace', () => {
+		expect(readAxes([{ namespace: 'domain/phd', values: ['wp1'] }])).toEqual([{ namespace: 'domain/phd', values: ['wp1'] }]);
+	});
+
 	it('drops a duplicate namespace, keeping the first', () => {
 		const axes = readAxes([
 			{ namespace: 'domain', values: ['phd'] },

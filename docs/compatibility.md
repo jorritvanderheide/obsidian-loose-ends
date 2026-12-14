@@ -24,7 +24,8 @@ and what to do.
   `normaliseValue`) changes which tags count as answers, so it counts as
   changing what a value means. 1.1.0 is the one release that did: it started
   trimming slashes off the ends of values already saved, so `vault/` loads as
-  `vault`.
+  `vault`. Refusing a slash inside a namespace is done where it's typed
+  (`typedNamespace`), never on load, for this reason.
 - **Adding** a key is not breaking, as long as its default is how the plugin
   behaved without it. An absent key loads as its default, the way
   `rememberTemplate` did in 1.2.0.

@@ -28,6 +28,13 @@ forever, with no way out. Namespaces are normalised (`normaliseNamespace`: no
 `#`, no trailing slash, spaces become `-`), values too (`normaliseValue`), and
 duplicates are dropped.
 
+A namespace typed in the settings tab goes through `typedNamespace`, which
+also takes off a leading slash and refuses one inside it. The axis then says
+why (`namespaceAdvice`), and the namespace in effect stays as it was. Loading
+doesn't refuse one, because an earlier release could save it, and dropping or
+changing it would change which tags answer the axis. The tab says so under
+such an axis.
+
 `activeAxes` is the axes as a reload would keep them. The settings tab edits
 `axes` in place, so an axis being added sits in the list with no namespace or
 values until it's typed out. Everything that decides filing reads `activeAxes`,

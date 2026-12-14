@@ -1,6 +1,6 @@
 import { PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
 import type LooseEndsPlugin from '../main';
-import { normaliseNamespace, normaliseValue } from '../core/vocabulary';
+import { namespaceAdvice, normaliseValue, typedNamespace } from '../core/vocabulary';
 
 export class LooseEndsSettingTab extends PluginSettingTab {
 	constructor(
@@ -63,9 +63,13 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 							name: `Axis ${index + 1}`,
 							render: (setting) => {
 								setting
+									.setDesc(namespaceAdvice(axis.namespace, axis.namespace) ?? '')
 									.addText((text) =>
 										text.setPlaceholder('Top-level tag, like domain').setValue(axis.namespace).onChange(async (value) => {
-											axis.namespace = normaliseNamespace(value);
+											setting.setDesc(namespaceAdvice(value, axis.namespace) ?? '');
+											const namespace = typedNamespace(value);
+											if (namespace === null) return;
+											axis.namespace = namespace;
 											await this.plugin.saveSettings();
 										}),
 									)

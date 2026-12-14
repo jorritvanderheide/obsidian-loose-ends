@@ -208,7 +208,8 @@ new settings as soon as they arrive, along with the tags this check wrote.
 `domain/work/project-x` doesn't answer the `domain` axis, and neither does a
 bare `domain`. Only `domain/work` and `domain/personal` do, because those are
 the values you listed. If you want `work/project-x` as an answer, add it to the
-list. A value with a slash in it works like any other.
+list. A value with a slash in it works like any other. The top-level tag
+itself can't have a slash in it.
 
 When Loose Ends asks about an axis, the question names any tag under it that
 isn't one of the values you listed, and the value you pick replaces it. Loose

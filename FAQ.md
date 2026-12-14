@@ -44,6 +44,15 @@ README tells [the story behind it](README.md#63-only-the-exact-values-count).
 If you want nested answers, list them as values. A value can have a slash in
 it, like `work/project-x`.
 
+### "This top-level tag has a slash in it, which Loose Ends no longer accepts."
+
+You set up this axis with a top-level tag like `domain/phd` before Loose Ends
+stopped accepting a slash there. It still works the way it did, and Loose Ends
+didn't change anything on your notes. The trouble comes with an axis like
+`domain` next to it: answering `domain` takes off every tag that starts with
+`domain/`, the `domain/phd` answers too. To keep those answers, add them to
+the values of `domain`, like `phd/wp1`, and remove the `domain/phd` axis.
+
 ### Every note in my literature folder is unfiled
 
 Set **Notes folder** to the folder for your own notes. Loose Ends only tags

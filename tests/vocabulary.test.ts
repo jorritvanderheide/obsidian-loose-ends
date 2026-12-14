@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { isKnown, normaliseNamespace, normaliseValue, questionFor, strayTags, tagFor, valueOf, type Axis } from '../src/core/vocabulary';
+import {
+	isKnown,
+	namespaceAdvice,
+	normaliseNamespace,
+	normaliseValue,
+	questionFor,
+	strayTags,
+	tagFor,
+	typedNamespace,
+	valueOf,
+	type Axis,
+} from '../src/core/vocabulary';
 
 const domain: Axis = { namespace: 'domain', values: ['phd', 'vault', 'personal'] };
 
@@ -78,6 +89,47 @@ describe('normaliseNamespace', () => {
 	it('strips hashes, trailing slashes and spaces', () => {
 		expect(normaliseNamespace('  #domain/ ')).toBe('domain');
 		expect(normaliseNamespace('my topic')).toBe('my-topic');
+	});
+
+	// What released versions saved has to keep answering the axis it answered.
+	it('keeps a slash a released version saved', () => {
+		expect(normaliseNamespace('domain/phd')).toBe('domain/phd');
+	});
+});
+
+describe('typedNamespace', () => {
+	it('cleans a namespace as it is typed, slashes at either end included', () => {
+		expect(typedNamespace('  #domain/ ')).toBe('domain');
+		expect(typedNamespace('/domain')).toBe('domain');
+		expect(typedNamespace('my topic')).toBe('my-topic');
+	});
+
+	// With axes `domain` and `domain/phd`, answering `domain` took every
+	// `domain/phd/…` tag off, because they are all under `domain/`.
+	it('refuses a slash inside it', () => {
+		expect(typedNamespace('domain/phd')).toBeNull();
+		expect(typedNamespace('/domain/phd/')).toBeNull();
+	});
+});
+
+describe('namespaceAdvice', () => {
+	it('says nothing about a namespace that can be saved', () => {
+		expect(namespaceAdvice('domain', 'domain')).toBeNull();
+		expect(namespaceAdvice('/source', 'domain')).toBeNull();
+	});
+
+	it('says a typed slash is not saved', () => {
+		expect(namespaceAdvice('domain/phd', 'domain')).toBe(
+			"A top-level tag can't have a slash in it, so this one isn't saved. For a tag like domain/work/project-x, add work/project-x to the values of domain instead.",
+		);
+	});
+
+	// Saved before slashes were refused. It goes on working as saved, so the
+	// advice says nothing was changed.
+	it('says a saved slash is still used as saved', () => {
+		expect(namespaceAdvice('domain/phd', 'domain/phd')).toBe(
+			"This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. For a tag like domain/work/project-x, add work/project-x to the values of domain instead.",
+		);
 	});
 });
 

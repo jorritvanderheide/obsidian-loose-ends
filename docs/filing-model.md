@@ -12,6 +12,11 @@ and the values it accepts (`axis.values`). The tag `domain/phd` is the axis
 A value may contain slashes: `phd/wp1` is one value like any other, and
 `domain/phd/wp1` answers `domain` only when `phd/wp1` is in the list.
 
+A top-level tag may not, when it's typed (`typedNamespace`). With axes
+`domain` and `domain/phd`, answering `domain` takes off every tag under
+`domain/`, the answers to `domain/phd` included. One saved before this was
+refused is still read as saved, and the settings tab says so.
+
 ## Filed is read, never stored
 
 A note is **filed** when every configured axis has a value on it
