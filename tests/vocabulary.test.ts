@@ -6,7 +6,6 @@ import {
 	normaliseValue,
 	questionFor,
 	strayTags,
-	tagFor,
 	typedNamespace,
 	valueOf,
 	type Axis,
@@ -73,11 +72,7 @@ describe('questionFor', () => {
 	});
 });
 
-describe('tagFor and isKnown', () => {
-	it('joins a namespace and value', () => {
-		expect(tagFor('domain', 'phd')).toBe('domain/phd');
-	});
-
+describe('isKnown', () => {
 	it('compares values exactly', () => {
 		expect(isKnown(domain, 'phd')).toBe(true);
 		expect(isKnown(domain, 'phd/wp1')).toBe(false);

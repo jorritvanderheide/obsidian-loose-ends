@@ -7,6 +7,8 @@
 // way in was typing frontmatter by hand, which made the first typo a matter of
 // time and one that would not show up until the tag tree came apart.
 
+import { isUnder, tagFor } from './tags';
+
 export interface Axis {
 	/**
 	 * The tag namespace: `domain`, `source`. One typed in the settings has no
@@ -16,11 +18,6 @@ export interface Axis {
 	namespace: string;
 	/** Every value the axis accepts. The suggester offers recent picks first, then these in order. */
 	values: string[];
-}
-
-/** The tag an axis and a value make: `domain` and `phd` give `domain/phd`. */
-export function tagFor(namespace: string, value: string): string {
-	return `${namespace}/${value}`;
 }
 
 /**
@@ -50,9 +47,8 @@ export function isKnown(axis: Axis, value: string): boolean {
  * which known value they meant is how a filing system loses data quietly.
  */
 export function strayTags(axis: Axis, tags: readonly string[]): string[] {
-	const prefix = `${axis.namespace}/`;
 	const known = new Set(axis.values.map((value) => tagFor(axis.namespace, value)));
-	return tags.filter((tag) => tag.startsWith(prefix) && !known.has(tag));
+	return tags.filter((tag) => isUnder(tag, axis.namespace) && !known.has(tag));
 }
 
 /**

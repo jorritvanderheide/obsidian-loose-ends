@@ -62,6 +62,19 @@ export function withoutTag(tags: readonly string[], tag: string): string[] {
 	return tags.filter((entry) => entry !== tag);
 }
 
+/** The tag an axis and a value make: `domain` and `phd` give `domain/phd`. */
+export function tagFor(namespace: string, value: string): string {
+	return `${namespace}/${value}`;
+}
+
+/**
+ * Whether a tag is under `namespace/`, at any depth. Never whether it answers
+ * the axis, which only an exact value does (`valueOf`).
+ */
+export function isUnder(tag: string, namespace: string): boolean {
+	return tag.startsWith(`${namespace}/`);
+}
+
 /**
  * The list without anything under `namespace/`, and without the bare namespace.
  *
@@ -70,11 +83,10 @@ export function withoutTag(tags: readonly string[], tag: string): string[] {
  * than two.
  */
 export function withoutNamespace(tags: readonly string[], namespace: string): string[] {
-	const prefix = `${namespace}/`;
-	return tags.filter((tag) => tag !== namespace && !tag.startsWith(prefix));
+	return tags.filter((tag) => tag !== namespace && !isUnder(tag, namespace));
 }
 
 /** The list with one axis answered: every older answer off, the new one on. */
 export function withValue(tags: readonly string[], namespace: string, value: string): string[] {
-	return withTag(withoutNamespace(tags, namespace), `${namespace}/${value}`);
+	return withTag(withoutNamespace(tags, namespace), tagFor(namespace, value));
 }
