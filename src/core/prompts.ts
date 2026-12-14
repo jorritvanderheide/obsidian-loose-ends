@@ -37,7 +37,8 @@ export interface Ghost {
 	text: string;
 }
 
-const TITLE = /\{\{\s*title\s*\}\}/i;
+/** `{{title}}`, whatever its case and spacing. Not global, so `test` keeps no state. */
+export const TITLE = /\{\{\s*title\s*\}\}/i;
 const HEADING = /^(#{1,6})\s+(.*)$/;
 const FENCE = /^\s*(```|~~~)/;
 
@@ -170,10 +171,7 @@ export function withoutPrompts(template: string): string {
  * `questionLine`, for any heading.
  */
 function emptyLineUnder(lines: readonly string[], at: number): number | null {
-	for (const line of lines.slice(at + 1)) {
-		if (HEADING.test(line)) break;
-		if (line.trim() !== '') return null;
-	}
+	if (!onlyBlanksAfter(lines, at)) return null;
 	const blank = (n: number) => n < lines.length && lines[n]?.trim() === '';
 	if (blank(at + 1) && blank(at + 2)) return at + 2;
 	return blank(at + 1) ? at + 1 : null;

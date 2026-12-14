@@ -1,10 +1,10 @@
 // Filling a template in, which is three placeholders and deliberately no more.
 
-import { cleanFolder } from './note';
-import { titleHeading } from './prompts';
+import { cleanFolder, notePath } from './note';
+import { TITLE, titleHeading } from './prompts';
 import { inFolder } from './scope';
 
-const TITLE = /\{\{\s*title\s*\}\}/gi;
+const TITLES = new RegExp(TITLE.source, 'gi');
 /**
  * `{{date}}`, or `{{date:YYYY-MM}}` and `{{date:YYYY}}` for the same date cut
  * short. The first group is the precision, when one was given.
@@ -59,7 +59,7 @@ export function fillTemplate(template: string, title: string, date: string): str
 	// Functions, not strings, as the replacement: a string would read `$&` or
 	// `$'` in a typed name as a pattern and write something else.
 	return template
-		.replace(TITLE, () => title)
+		.replace(TITLES, () => title)
 		.replace(DATE, (_match, precision: string | undefined) => date.slice(0, widthOf(precision)));
 }
 
@@ -172,3 +172,8 @@ export function templateName(path: string): string {
  * writes above it.
  */
 export const STARTER_TEMPLATE = { name: 'Default', text: '\n# {{title}}\n\n{{cursor}}' };
+
+/** Where the starter template goes in this template folder, and is looked for. */
+export function starterPath(templateFolder: string): string {
+	return notePath(templateFolder, STARTER_TEMPLATE.name);
+}

@@ -8,7 +8,7 @@ import type { Context } from '../context';
 import { cleanFolder, notePath } from '../core/note';
 import { withoutPrompts } from '../core/prompts';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
-import { datesName, isoDate, makeNote, placeCursor, STARTER_TEMPLATE, templateName } from '../core/template';
+import { datesName, isoDate, makeNote, placeCursor, STARTER_TEMPLATE, starterPath, templateName } from '../core/template';
 import { syncMirror } from '../mirror';
 import { templateFiles } from '../templates';
 import type { Choice as OfferOf } from '../ui/choose';
@@ -37,6 +37,11 @@ function choiceKey(choice: Choice): string {
 	return choice.kind === 'none' ? '' : choice.file.path;
 }
 
+/** What went wrong, as the end of a notice. */
+function reason(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
 async function ensureFolder(context: Context, folder: string): Promise<void> {
 	if (folder === '') return;
 	if (context.app.vault.getAbstractFileByPath(folder) === null) {
@@ -53,7 +58,7 @@ async function ensureFolder(context: Context, folder: string): Promise<void> {
 export async function writeStarterTemplate(context: Context): Promise<void> {
 	const folder = cleanFolder(context.settings.templateFolder);
 	if (folder === '') return;
-	const path = notePath(folder, STARTER_TEMPLATE.name);
+	const path = starterPath(folder);
 	if (context.app.vault.getAbstractFileByPath(path) !== null) return;
 	await ensureFolder(context, folder);
 	await context.app.vault.create(path, STARTER_TEMPLATE.text);
@@ -67,7 +72,7 @@ export async function addNote(context: Context): Promise<void> {
 	// Not remembering still puts one first: the starter, when it is there.
 	const order = context.settings.rememberTemplate
 		? recent
-		: [notePath(cleanFolder(context.settings.templateFolder), STARTER_TEMPLATE.name)];
+		: [starterPath(context.settings.templateFolder)];
 	// Read up front, prompts already taken out (see `core/prompts.ts`), because
 	// a template that dates the name decides what the note will be called, and
 	// the prompt checks that name before anything is made.
@@ -80,7 +85,7 @@ export async function addNote(context: Context): Promise<void> {
 			),
 		);
 	} catch (error) {
-		new Notice(`Loose Ends couldn't read the templates: ${error instanceof Error ? error.message : String(error)}`);
+		new Notice(`Loose Ends couldn't read the templates: ${reason(error)}`);
 		return;
 	}
 	const textOf = (choice: Choice) => (choice.kind === 'template' ? (texts.get(choice.file.path) ?? '') : '');
@@ -124,6 +129,6 @@ export async function addNote(context: Context): Promise<void> {
 			editor.focus();
 		}
 	} catch (error) {
-		new Notice(`Loose Ends couldn't make that note: ${error instanceof Error ? error.message : String(error)}`);
+		new Notice(`Loose Ends couldn't make that note: ${reason(error)}`);
 	}
 }

@@ -8,6 +8,7 @@ import {
 	makeNote,
 	placeCursor,
 	STARTER_TEMPLATE,
+	starterPath,
 	templateName,
 } from '../src/core/template';
 
@@ -236,5 +237,11 @@ describe('dateIn, at the start of a name', () => {
 	it('finds a date that opens the name, as well as one after a space', () => {
 		expect(dateIn('2026-10-07')).toBe('2026-10-07');
 		expect(makeNote('# {{title}} {{date}}\n', '2026-10-07 Hanna', '2026-09-30').name).toBe('Hanna 2026-10-07');
+	});
+});
+
+describe('starterPath', () => {
+	it('is Default.md in the template folder', () => {
+		expect(starterPath('Templates/')).toBe('Templates/Default.md');
 	});
 });

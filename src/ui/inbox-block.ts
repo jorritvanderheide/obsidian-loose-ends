@@ -209,13 +209,18 @@ function treeRow(parent: HTMLElement, text: string, onClick: () => void): HTMLEl
 		.createDiv({ cls: 'tree-item nav-file' })
 		.createDiv({ cls: 'tree-item-self nav-file-title is-clickable', attr: { tabindex: '0' } });
 	self.createDiv({ cls: 'tree-item-inner nav-file-title-content', text });
-	self.addEventListener('click', onClick);
-	self.addEventListener('keydown', (event) => {
+	onActivate(self, onClick);
+	return self;
+}
+
+/** Run `action` on a click, and on Enter or Space while the element has focus. */
+function onActivate(el: HTMLElement, action: () => void): void {
+	el.addEventListener('click', action);
+	el.addEventListener('keydown', (event) => {
 		if (event.key !== 'Enter' && event.key !== ' ') return;
 		event.preventDefault();
-		onClick();
+		action();
 	});
-	return self;
 }
 
 interface Folder {
@@ -251,14 +256,7 @@ function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, cls
 	header.createDiv({ cls: 'tree-item-flair-outer' }).createSpan({ cls: 'tree-item-flair', text: String(count) });
 
 	if (empty) return null;
-	if (toggle !== undefined) {
-		header.addEventListener('click', toggle);
-		header.addEventListener('keydown', (event) => {
-			if (event.key !== 'Enter' && event.key !== ' ') return;
-			event.preventDefault();
-			toggle();
-		});
-	}
+	if (toggle !== undefined) onActivate(header, toggle);
 	// Obsidian styles `is-collapsed` but hides nothing with it: the file
 	// explorer drops the children instead, and so does this.
 	if (shut) return null;
