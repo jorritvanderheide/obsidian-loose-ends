@@ -12,6 +12,26 @@ export interface Choice<T> {
 	description?: string;
 }
 
+/** A choice as a row in a picker: its label, and its description under it. */
+export function renderChoice<T>(choice: Choice<T>, el: HTMLElement): void {
+	el.createDiv({ text: choice.label });
+	if (choice.description !== undefined) {
+		el.createDiv({ text: choice.description, cls: 'loose-ends-choice-description' });
+	}
+}
+
+/**
+ * What a picker does when it closes: answer null, or the command that awaited
+ * it never returns when it is dismissed with Escape.
+ *
+ * Deferred, because Obsidian closes the modal before it reports the pick:
+ * answering null at once would settle the promise and throw the pick away.
+ * Deferred, it comes after the pick, and a promise settles only once.
+ */
+export function answerOnClose<A>(done: (answer: A | null) => void): void {
+	window.setTimeout(() => done(null), 0);
+}
+
 class Chooser<T> extends FuzzySuggestModal<Choice<T>> {
 	constructor(
 		app: App,
@@ -32,10 +52,7 @@ class Chooser<T> extends FuzzySuggestModal<Choice<T>> {
 	}
 
 	renderSuggestion(match: FuzzyMatch<Choice<T>>, el: HTMLElement): void {
-		el.createDiv({ text: match.item.label });
-		if (match.item.description !== undefined) {
-			el.createDiv({ text: match.item.description, cls: 'loose-ends-choice-description' });
-		}
+		renderChoice(match.item, el);
 	}
 
 	onChooseItem(item: Choice<T>): void {
@@ -43,22 +60,13 @@ class Chooser<T> extends FuzzySuggestModal<Choice<T>> {
 	}
 
 	onClose(): void {
-		// Escape has to answer too, or the command that awaited this never returns.
-		// Deferred, because Obsidian closes the modal before it reports the pick:
-		// answering null here would settle the promise and throw the pick away.
-		window.setTimeout(() => this.done(null), 0);
+		answerOnClose(this.done);
 	}
 }
 
 /** Ask for one of these, or null when the picker is dismissed. */
 export function choose<T>(app: App, choices: Choice<T>[], placeholder: string): Promise<T | null> {
 	return new Promise((resolve) => {
-		let settled = false;
-		const done = (value: T | null) => {
-			if (settled) return;
-			settled = true;
-			resolve(value);
-		};
-		new Chooser(app, choices, placeholder, done).open();
+		new Chooser(app, choices, placeholder, resolve).open();
 	});
 }

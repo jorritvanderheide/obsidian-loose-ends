@@ -8,7 +8,7 @@
 
 import { SuggestModal, type App } from 'obsidian';
 import { notePath, titleMessage, titleProblem, type TitleProblem } from '../core/note';
-import type { Choice } from './choose';
+import { answerOnClose, renderChoice, type Choice } from './choose';
 
 export interface NewNote<T> {
 	title: string;
@@ -65,10 +65,7 @@ class NotePrompt<T> extends SuggestModal<Choice<T>> {
 	}
 
 	renderSuggestion(choice: Choice<T>, el: HTMLElement): void {
-		el.createDiv({ text: choice.label });
-		if (choice.description !== undefined) {
-			el.createDiv({ text: choice.description, cls: 'loose-ends-choice-description' });
-		}
+		renderChoice(choice, el);
 	}
 
 	/**
@@ -100,8 +97,7 @@ class NotePrompt<T> extends SuggestModal<Choice<T>> {
 	}
 
 	onClose(): void {
-		// Deferred, because Obsidian closes the modal before it reports the choice.
-		window.setTimeout(() => this.done(null), 0);
+		answerOnClose(this.done);
 	}
 }
 
@@ -117,12 +113,6 @@ export function promptForNote<T>(
 	nameFor: (typed: string, value: T) => string,
 ): Promise<NewNote<T> | null> {
 	return new Promise((resolve) => {
-		let settled = false;
-		const done = (note: NewNote<T> | null) => {
-			if (settled) return;
-			settled = true;
-			resolve(note);
-		};
-		new NotePrompt(app, folder, exists, choices, nameFor, done).open();
+		new NotePrompt(app, folder, exists, choices, nameFor, resolve).open();
 	});
 }
