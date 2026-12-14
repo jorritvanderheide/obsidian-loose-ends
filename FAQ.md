@@ -50,8 +50,13 @@ You set up this axis with a top-level tag like `domain/phd` before Loose Ends
 stopped accepting a slash there. It still works the way it did, and Loose Ends
 didn't change anything on your notes. The trouble comes with an axis like
 `domain` next to it: answering `domain` takes off every tag that starts with
-`domain/`, the `domain/phd` answers too. To keep those answers, add them to
-the values of `domain`, like `phd/wp1`, and remove the `domain/phd` axis.
+`domain/`, the `domain/phd` answers too.
+
+To make them one axis, add the values of `domain/phd` to `domain` with `phd/`
+in front, like `phd/wp1`, and then remove the `domain/phd` axis. Nothing is
+taken off your notes when you do: a tag like `domain/phd/wp1` now answers
+`domain`. A note that had an answer for both keeps both tags until you answer
+`domain` on it again, and then the one you pick replaces them.
 
 ### Every note in my literature folder is unfiled
 

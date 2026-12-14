@@ -125,7 +125,7 @@ describe('namespaceAdvice', () => {
 	// advice says nothing was changed.
 	it('says a saved slash is still used as saved', () => {
 		expect(namespaceAdvice('domain/phd', 'domain/phd')).toBe(
-			"This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. For answers under domain/phd, add values that start with phd/ to the domain axis instead.",
+			"This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. If you also have a domain axis, answering it takes this axis's tags off. To make them one axis, add values that start with phd/ to the domain axis, then remove this one.",
 		);
 	});
 });

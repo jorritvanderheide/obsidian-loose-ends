@@ -94,10 +94,12 @@ export function namespaceAdvice(field: string, saved: string): string | null {
 	// In the names typed: `domain/phd` gives `domain` and `phd/`.
 	const nested = normaliseNamespace(field).replace(/^\/+/, '').replace(/\/{2,}/g, '/');
 	const at = nested.indexOf('/');
-	const instead = `For answers under ${nested}, add values that start with ${nested.slice(at + 1)}/ to the ${nested.slice(0, at)} axis instead.`;
+	const [top, rest] = [nested.slice(0, at), nested.slice(at + 1)];
+	// Answering `domain` takes off every tag under `domain/`, so a saved
+	// `domain/phd` loses its answers to it, as it always has.
 	return normaliseNamespace(field) === saved
-		? `This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. ${instead}`
-		: `A top-level tag can't have a slash in it, so this one isn't saved. ${instead}`;
+		? `This top-level tag has a slash in it, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. If you also have a ${top} axis, answering it takes this axis's tags off. To make them one axis, add values that start with ${rest}/ to the ${top} axis, then remove this one.`
+		: `A top-level tag can't have a slash in it, so this one isn't saved. For answers under ${nested}, add values that start with ${rest}/ to the ${top} axis instead.`;
 }
 
 /**
