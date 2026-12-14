@@ -4,6 +4,12 @@ import { bareTag } from '../core/tags';
 import { namespaceAdvice, normaliseValues, typedNamespace } from '../core/vocabulary';
 
 export class LooseEndsSettingTab extends PluginSettingTab {
+	/**
+	 * Each axis row's top-level tag field, applied: true when it changed the
+	 * axis. Kept so closing the settings applies a field still being typed in.
+	 */
+	private namespaceFields: (() => boolean)[] = [];
+
 	constructor(
 		app: App,
 		private readonly plugin: LooseEndsPlugin,
@@ -19,6 +25,7 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const settings = this.plugin.settings;
+		this.namespaceFields = [];
 		return [
 			{
 				name: 'Notes folder',
@@ -65,15 +72,27 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 							render: (setting) => {
 								setting
 									.setDesc(namespaceAdvice(axis.namespace, axis.namespace) ?? '')
-									.addText((text) =>
-										text.setPlaceholder('Top-level tag, like domain').setValue(axis.namespace).onChange(async (value) => {
+									.addText((text) => {
+										text.setPlaceholder('Top-level tag, like domain').setValue(axis.namespace);
+										// Applied when you leave the field, never on a keystroke. A
+										// name is a Set command and an axis the notes are checked
+										// against, so a half-typed one in effect is an axis nobody
+										// asked for. One that can't be saved keeps the one the axis had.
+										const apply = (): boolean => {
+											// A row drawn again leaves this field behind, out of the page.
+											if (!text.inputEl.isConnected) return false;
+											const value = text.getValue();
 											setting.setDesc(namespaceAdvice(value, axis.namespace) ?? '');
 											const namespace = typedNamespace(value);
-											if (namespace === null) return;
+											if (namespace === null || namespace === axis.namespace) return false;
 											axis.namespace = namespace;
-											await this.plugin.saveSettings();
-										}),
-									)
+											return true;
+										};
+										this.namespaceFields.push(apply);
+										text.inputEl.addEventListener('change', () => {
+											if (apply()) void this.plugin.saveSettings();
+										});
+									})
 									.addText((text) =>
 										text
 											.setPlaceholder('Values, like work, personal')
@@ -99,11 +118,13 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 	/**
 	 * Adding an axis and typing its values out, like typing a folder or the
 	 * unfiled tag, are sweeps waiting for the last keystroke, so they wait for
-	 * the tab to close instead.
+	 * the tab to close instead. A top-level tag still being typed is applied
+	 * first: closing doesn't always leave the field the way a click does.
 	 */
 	hide(): void {
+		const changed = this.namespaceFields.map((apply) => apply()).some(Boolean);
 		super.hide();
-		void this.plugin.sweepIfChanged();
+		void (changed ? this.plugin.saveSettings() : Promise.resolve()).then(() => this.plugin.sweepIfChanged());
 	}
 
 	async setControlValue(key: string, value: unknown): Promise<void> {

@@ -30,7 +30,10 @@ duplicates are dropped.
 
 A namespace typed in the settings tab goes through `typedNamespace`, which
 also takes off a leading slash and refuses one inside it. The axis then says
-why (`namespaceAdvice`), and the namespace in effect stays as it was. Loading
+why (`namespaceAdvice`), and the namespace in effect stays as it was. The
+field is applied when you leave it, or when the settings close, never on a
+keystroke: every other field saves as you type, but a half-typed namespace
+would be an axis, with a Set command, for as long as it was in effect. Loading
 doesn't refuse one, because an earlier release could save it, and dropping or
 changing it would change which tags answer the axis. The tab says so under
 such an axis.
