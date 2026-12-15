@@ -197,6 +197,34 @@ describe('settings saved by released versions', () => {
 				unfiledTag: 'inbox',
 			},
 		},
+		// Saved by 1.6.2, which kept a slash at the start of a top-level tag and
+		// inside one. 2.0.0 refuses both when typed, and loads both unchanged.
+		'1.6.2': {
+			saved: {
+				version: 1,
+				notesFolder: 'Notes//Daily',
+				templateFolder: 'Templates',
+				rememberTemplate: true,
+				axes: [
+					{ namespace: 'domain', values: ['work', 'personal'] },
+					{ namespace: 'domain/phd', values: ['wp1', 'wp2'] },
+					{ namespace: '/source', values: ['article'] },
+				],
+				unfiledTag: 'inbox',
+			},
+			loaded: {
+				version: 1,
+				notesFolder: 'Notes//Daily',
+				templateFolder: 'Templates',
+				rememberTemplate: true,
+				axes: [
+					{ namespace: 'domain', values: ['work', 'personal'] },
+					{ namespace: 'domain/phd', values: ['wp1', 'wp2'] },
+					{ namespace: '/source', values: ['article'] },
+				],
+				unfiledTag: 'inbox',
+			},
+		},
 	};
 
 	it.each(Object.entries(released))('loads what %s saved', (_release, { saved, loaded }) => {
