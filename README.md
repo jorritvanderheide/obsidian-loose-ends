@@ -332,6 +332,15 @@ folders the moment you've finished filing it.
 
 ![Tag Along with the inbox folder at the top, holding the notes that still need tags, and the domain tree below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-loose-ends/main/images/tag-along.png)
 
+### 10.2 Take the Floor
+
+[Take the Floor](https://community.obsidian.md/plugins/take-the-floor) presents
+a note as slides, with your speaker notes on your own screen. A note template
+with `presentation: true` in its properties makes every note you add from it a
+talk, with a Present button. With the name of one of Take the Floor's slide
+templates there instead, like `presentation: conference`, those talks use that
+look too.
+
 <br/>
 
 ## 11 Network and file disclosure
