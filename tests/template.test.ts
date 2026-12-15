@@ -21,6 +21,11 @@ describe('isTemplate', () => {
 		expect(isTemplate('Templates/Notes/MOC.md', 'Templates//Notes')).toBe(true);
 	});
 
+	// Obsidian reads `Foo.MD` as a markdown file, and 1.6.2 offered it.
+	it('is one whose extension is in capitals', () => {
+		expect(isTemplate('Templates/Notes/MOC.MD', 'Templates/Notes')).toBe(true);
+	});
+
 	it('is not one in a subfolder, in another folder, or of another kind', () => {
 		expect(isTemplate('Templates/Notes/Old/MOC.md', 'Templates/Notes')).toBe(false);
 		expect(isTemplate('Templates/NotesExtra/MOC.md', 'Templates/Notes')).toBe(false);

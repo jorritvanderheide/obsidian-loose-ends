@@ -155,7 +155,7 @@ export function placeCursor(text: string): { text: string; fromEnd: number | nul
  * of date.
  */
 export function isTemplate(path: string, templateFolder: string): boolean {
-	if (!inFolder(path, templateFolder) || !path.endsWith('.md')) return false;
+	if (!inFolder(path, templateFolder) || !path.toLowerCase().endsWith('.md')) return false;
 	return !path.slice(cleanFolder(templateFolder).length + 1).includes('/');
 }
 
