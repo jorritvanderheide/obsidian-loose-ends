@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	namespaceAdvice,
+	namespaceOnLeave,
 	normaliseNamespace,
 	normaliseValue,
 	normaliseValues,
@@ -100,6 +101,25 @@ describe('typedNamespace', () => {
 	it('refuses a slash inside it', () => {
 		expect(typedNamespace('domain/phd')).toBeNull();
 		expect(typedNamespace('/domain/phd/')).toBeNull();
+	});
+});
+
+describe('namespaceOnLeave', () => {
+	it('is what was typed, cleaned, when it can be saved', () => {
+		expect(namespaceOnLeave(' #topic ', 'domain')).toBe('topic');
+		expect(namespaceOnLeave('/topic', 'domain')).toBe('topic');
+	});
+
+	it("keeps the one saved when the typing can't be saved", () => {
+		expect(namespaceOnLeave('domain/phd', 'domain')).toBeNull();
+	});
+
+	// Applied on every close, so a 1.6.2 `/domain` nobody edited would have
+	// been renamed `domain`, and its tags stopped answering it.
+	it('changes nothing when the field still says what is saved', () => {
+		expect(namespaceOnLeave('/domain', '/domain')).toBeNull();
+		expect(namespaceOnLeave('domain/phd', 'domain/phd')).toBeNull();
+		expect(namespaceOnLeave('domain', 'domain')).toBeNull();
 	});
 });
 

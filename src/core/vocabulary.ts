@@ -86,6 +86,21 @@ export function typedNamespace(raw: string): string | null {
 }
 
 /**
+ * The namespace to save when you leave an axis's top-level tag field holding
+ * `field`, or null to keep `saved`: when the field still says what is saved,
+ * or when what it says can't be saved (`typedNamespace`).
+ *
+ * The first check comes first, because this runs on every close too, and a
+ * `/domain` saved by 1.6.2 would come out of `typedNamespace` as `domain`,
+ * renamed though nobody touched it.
+ */
+export function namespaceOnLeave(field: string, saved: string): string | null {
+	if (normaliseNamespace(field) === saved) return null;
+	const namespace = typedNamespace(field);
+	return namespace === saved ? null : namespace;
+}
+
+/**
  * What the settings say under an axis whose top-level tag field holds
  * `field` while `saved` is in effect, or null when there is nothing to say.
  */

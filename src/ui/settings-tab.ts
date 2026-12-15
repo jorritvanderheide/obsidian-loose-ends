@@ -1,14 +1,15 @@
 import { PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
 import type LooseEndsPlugin from '../main';
 import { bareTag } from '../core/tags';
-import { namespaceAdvice, normaliseValues, typedNamespace } from '../core/vocabulary';
+import { namespaceAdvice, namespaceOnLeave, normaliseValues, type Axis } from '../core/vocabulary';
 
 export class LooseEndsSettingTab extends PluginSettingTab {
 	/**
-	 * Each axis row's top-level tag field, applied: true when it changed the
-	 * axis. Kept so closing the settings applies a field still being typed in.
+	 * Each axis's top-level tag field, applied: true when it changed the axis.
+	 * Kept so closing the settings applies a field still being typed in. By
+	 * then the field is out of the page, and iOS doesn't report a change for it.
 	 */
-	private namespaceFields: (() => boolean)[] = [];
+	private namespaceFields = new Map<Axis, () => boolean>();
 
 	constructor(
 		app: App,
@@ -25,7 +26,7 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		const settings = this.plugin.settings;
-		this.namespaceFields = [];
+		this.namespaceFields.clear();
 		return [
 			{
 				name: 'Notes folder',
@@ -79,16 +80,15 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 										// against, so a half-typed one in effect is an axis nobody
 										// asked for. One that can't be saved keeps the one the axis had.
 										const apply = (): boolean => {
-											// A row drawn again leaves this field behind, out of the page.
-											if (!text.inputEl.isConnected) return false;
 											const value = text.getValue();
 											setting.setDesc(namespaceAdvice(value, axis.namespace) ?? '');
-											const namespace = typedNamespace(value);
-											if (namespace === null || namespace === axis.namespace) return false;
+											const namespace = namespaceOnLeave(value, axis.namespace);
+											if (namespace === null) return false;
 											axis.namespace = namespace;
 											return true;
 										};
-										this.namespaceFields.push(apply);
+										// The latest row drawn for the axis, the one on screen.
+										this.namespaceFields.set(axis, apply);
 										text.inputEl.addEventListener('change', () => {
 											if (apply()) void this.plugin.saveSettings();
 										});
@@ -122,7 +122,7 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 	 * first: closing doesn't always leave the field the way a click does.
 	 */
 	hide(): void {
-		const changed = this.namespaceFields.map((apply) => apply()).some(Boolean);
+		const changed = [...this.namespaceFields.values()].map((apply) => apply()).some(Boolean);
 		super.hide();
 		void (changed ? this.plugin.saveSettings() : Promise.resolve()).then(() => this.plugin.sweepIfChanged());
 	}

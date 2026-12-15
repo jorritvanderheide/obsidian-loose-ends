@@ -33,7 +33,9 @@ also takes off a leading slash and refuses one inside it. The axis then says
 why (`namespaceAdvice`), and the namespace in effect stays as it was. The
 field is applied when you leave it, or when the settings close, never on a
 keystroke: every other field saves as you type, but a half-typed namespace
-would be an axis, with a Set command, for as long as it was in effect. Loading
+would be an axis, with a Set command, for as long as it was in effect. A
+field that still says what is saved changes nothing (`namespaceOnLeave`), so
+a `/domain` saved by 1.6.2 keeps its slash until you edit it. Loading
 doesn't refuse one, because an earlier release could save it, and dropping or
 changing it would change which tags answer the axis. The tab says so under
 such an axis.
