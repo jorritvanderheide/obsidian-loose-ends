@@ -3,7 +3,7 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.0.0
 
 2.0.0 changes which notes get the unfiled tag in two cases. As soon as the
 update is installed, Loose Ends checks every note in your notes folder, as it
