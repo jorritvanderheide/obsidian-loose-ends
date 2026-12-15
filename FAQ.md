@@ -58,6 +58,14 @@ taken off your notes when you do: a tag like `domain/phd/wp1` now answers
 `domain`. A note that had an answer for both keeps both tags until you answer
 `domain` on it again, and then the one you pick replaces them.
 
+### "This top-level tag starts with a slash, which Loose Ends no longer accepts."
+
+You set up this axis with a top-level tag like `/domain`, and your answers to
+it were written as tags like `/domain/work`. It still works the way it did.
+If you change the field, the slash is taken off, so the axis becomes `domain`
+and only tags like `domain/work` answer it. Your notes then need answering
+again, or their tags changing by hand from `/domain/…` to `domain/…`.
+
 ### Every note in my literature folder is unfiled
 
 Set **Notes folder** to the folder for your own notes. Loose Ends only tags

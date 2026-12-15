@@ -105,7 +105,11 @@ export function namespaceOnLeave(field: string, saved: string): string | null {
  * `field` while `saved` is in effect, or null when there is nothing to say.
  */
 export function namespaceAdvice(field: string, saved: string): string | null {
-	if (typedNamespace(field) !== null) return null;
+	if (typedNamespace(field) !== null) {
+		// Kept as saved (`namespaceOnLeave`), but an edit takes the slash off.
+		if (!saved.startsWith('/') || normaliseNamespace(field) !== saved) return null;
+		return `This top-level tag starts with a slash, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. If you change it, the slash is taken off, and tags that start with ${saved}/ no longer answer it.`;
+	}
 	// In the names typed: `domain/phd` gives `domain` and `phd/`.
 	const nested = normaliseNamespace(field).replace(/^\/+/, '').replace(/\/{2,}/g, '/');
 	const at = nested.indexOf('/');

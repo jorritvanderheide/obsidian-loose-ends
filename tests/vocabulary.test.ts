@@ -141,6 +141,14 @@ describe('namespaceAdvice', () => {
 		);
 	});
 
+	// Saved by 1.6.2, which kept a leading slash. Editing the field takes it off.
+	it('says a saved leading slash goes when the field is changed', () => {
+		expect(namespaceAdvice('/domain', '/domain')).toBe(
+			"This top-level tag starts with a slash, which Loose Ends no longer accepts. It's still used as saved, and none of your notes were changed. If you change it, the slash is taken off, and tags that start with /domain/ no longer answer it.",
+		);
+		expect(namespaceAdvice('/domains', '/domain')).toBeNull();
+	});
+
 	// Saved before slashes were refused. It goes on working as saved, so the
 	// advice says nothing was changed.
 	it('says a saved slash is still used as saved', () => {
