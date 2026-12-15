@@ -5,20 +5,24 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
-2.0.0 changes which notes get the unfiled tag in two cases. The first time
-Obsidian starts after the update, Loose Ends checks every note in your notes
-folder, as it does on every start, and brings the tag in line. In most vaults
-that changes nothing. What it can change comes first.
+2.0.0 changes which notes get the unfiled tag in two cases. As soon as the
+update is installed, Loose Ends checks every note in your notes folder, as it
+does whenever it starts, and brings the tag in line. In most vaults that
+changes nothing. What it can change comes first.
 
-**Changes on the first start after updating:**
+**What changes when you update:**
 
 - **With no axes, the unfiled tag comes off.** If **Unfiled tag** is set and
-  you have no axes, every note counts as filed, so the tag comes off every
-  note in your notes folder. That includes notes where you typed the tag
-  yourself. Before, removing your last axis left the tag on every note that
-  had it, and **Refresh tags** said every note was already up to date. To
-  keep the tag where it is, empty **Unfiled tag** or add an axis before you
-  update.
+  you have no axes with values, every note counts as filed, so the tag comes
+  off every note in your notes folder. That includes notes where you typed the
+  tag yourself. An axis with no values or no top-level tag counts as none.
+  Each of those notes gets its `tags` property written back as a plain list,
+  with repeated tags merged and any `#` taken off. When the unfiled tag was
+  its only tag, the property is removed. Before, removing your last axis left
+  the tag on every note that had it, and **Refresh tags** said every note was
+  already up to date. To keep the tag where it is, empty **Unfiled tag**
+  before you update. Updating reloads Loose Ends, and the check runs straight
+  away.
 - **A folder setting with a doubled slash or a backslash finds its folder.**
   A notes folder like `Notes//Daily` or `Notes\Daily` now means the folder
   Obsidian finds there. Before, it matched no note, so the notes in it never
@@ -26,19 +30,22 @@ that changes nothing. What it can change comes first.
   folder of just `\` now means the whole vault, the way `/` already did. A
   template folder typed like that is now left out, as a template folder
   should be. If a template in it already has the unfiled tag, take it off
-  once by hand, and it won't come back.
+  once by hand, and it won't come back. A non-breaking space in a folder
+  setting now counts as an ordinary space, and an accented letter like é
+  matches however it was typed, as it does in Obsidian.
 
 **Fixed:**
 
 - **File note** now says "Filed." when the last answer is in, also when
   **Unfiled tag** is empty. Before, it only said so when it took the unfiled
   tag off.
-- A new axis's top-level tag can't have a slash in it, like `domain/phd`.
-  With the axes `domain` and `domain/phd`, answering `domain` takes the
-  `domain/phd` answers off your notes. When you type one, the settings say
-  why and don't save it, and a leading slash is taken off. An axis you saved
-  with a slash before keeps working as it did. The settings say under it what
-  that means, and how to make it part of one axis.
+- A top-level tag can't get a slash in it any more, like `domain/phd`,
+  whether you add an axis or change one. With the axes `domain` and
+  `domain/phd`, answering `domain` takes the `domain/phd` answers off your
+  notes. When you type one, the settings say why and don't save it, and a
+  leading slash is taken off. An axis you saved with a slash before, like
+  `domain/phd` or `/domain`, keeps working as it did until you change it.
+  The settings say under it what that means.
 - An axis's top-level tag is saved when you leave the field or close the
   settings. Before, it was saved on every keystroke, so a half-typed name was
   an axis, with its own Set command, until you finished typing.
