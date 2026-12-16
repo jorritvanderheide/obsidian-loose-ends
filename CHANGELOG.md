@@ -3,7 +3,7 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.1.0
 
 - **File a note from its title bar.** A note that is still missing an answer
   now shows a pill in its title bar, named after your unfiled tag, like Inbox,
