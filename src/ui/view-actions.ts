@@ -1,0 +1,81 @@
+// File note in a note's own title bar, beside the editor mode toggle, for as
+// long as the note waits in the inbox.
+//
+// The inbox block is where you go to file; this is for the note you already
+// have open, so filing it is one click where your hand already is.
+//
+// Wiring only. Whether a note waits, and what it still owes, are core's to say.
+
+import { MarkdownView, setIcon, type App } from 'obsidian';
+import { fileNote } from '../commands/file-note';
+import type { Context } from '../context';
+import { isFiled, missingAxes } from '../core/filing';
+import { inboxLabel, owedLabel } from '../core/inbox';
+import { inScope } from '../core/scope';
+import { activeAxes } from '../core/settings';
+import { readTags } from '../core/tags';
+import { cachedTags } from '../frontmatter';
+
+const PILL = 'loose-ends-file';
+
+/**
+ * Obsidian has no way to register an action on every markdown view, so this
+ * walks the open ones and gives each the pill it lacks.
+ *
+ * Whether a view has one is asked of the DOM. Switching between editing and
+ * reading rebuilds a view's actions and throws the pill away; a rebuilt view
+ * then looks undecorated and gets a new one. The caller drives this from
+ * `layout-change`, deferred, because that fires before the rebuild.
+ */
+export function decorate(context: Context): void {
+	for (const leaf of context.app.workspace.getLeavesOfType('markdown')) {
+		const view = leaf.view;
+		if (!(view instanceof MarkdownView)) continue;
+		try {
+			decorateOne(context, view);
+		} catch (error) {
+			console.error('loose-ends:decorate', view.file?.path, error);
+		}
+	}
+}
+
+function decorateOne(context: Context, view: MarkdownView): void {
+	const { app, settings } = context;
+	const file = view.file;
+	const axes = activeAxes(settings);
+	const tags = file && inScope(file.path, settings) ? readTags(cachedTags(app, file)) : null;
+	const waiting = tags !== null && !isFiled(axes, tags);
+
+	let pill = view.containerEl.querySelector<HTMLElement>(`.${PILL}`);
+	if (!pill && !waiting) return;
+	// The handler reads the view when it runs: a view outlives the notes shown
+	// in it, and a pill made for one note would otherwise file the first one.
+	// Scope is checked again on click: File note given a file doesn't check
+	// it, and a pill that outlived a change of notes folder would otherwise
+	// tag a note outside it.
+	pill ??= view.addAction('inbox', 'File note', () => {
+		const current = view.file;
+		if (current && inScope(current.path, context.settings)) void fileNote(context, current);
+	});
+	pill.addClass(PILL);
+	pill.toggle(waiting);
+	if (!waiting || tags === null) return;
+
+	// Drawn again only when what it says changed: this runs after every
+	// change to any note, and rebuilding it makes a tooltip being read blink.
+	const label = inboxLabel(settings.unfiledTag);
+	const hint = `File note. ${owedLabel(missingAxes(axes, tags))}.`;
+	if (pill.dataset.label === label && pill.getAttribute('aria-label') === hint) return;
+	pill.dataset.label = label;
+	pill.empty();
+	setIcon(pill.createSpan({ cls: 'loose-ends-file-icon' }), 'inbox');
+	pill.createSpan({ text: label });
+	pill.setAttribute('aria-label', hint);
+}
+
+/** Take the pills back out, so unloading the plugin leaves no trace in the UI. */
+export function undecorate(app: App): void {
+	for (const leaf of app.workspace.getLeavesOfType('markdown')) {
+		if (leaf.view instanceof MarkdownView) leaf.view.containerEl.querySelector(`.${PILL}`)?.remove();
+	}
+}

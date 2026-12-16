@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile } from 'obsidian';
+import { Notice, Plugin, TFile, debounce } from 'obsidian';
 import { addNote, writeStarterTemplate } from './commands/add-note';
 import { fileNote, setAxis } from './commands/file-note';
 import type { Context } from './context';
@@ -14,6 +14,7 @@ import { ghosts, redrawGhosts } from './ui/ghost';
 import { INBOX_BLOCK, InboxBlock } from './ui/inbox-block';
 import { addFilingItems } from './ui/note-menu';
 import { LooseEndsSettingTab } from './ui/settings-tab';
+import { decorate, undecorate } from './ui/view-actions';
 
 export default class LooseEndsPlugin extends Plugin {
 	settings: Settings = loadSettings({});
@@ -89,8 +90,16 @@ export default class LooseEndsPlugin extends Plugin {
 		this.registerEvent(
 			this.app.metadataCache.on('changed', (file) => {
 				void this.onNoteChanged(file);
+				this.decorate();
 			}),
 		);
+
+		// The File note pill in a note's title bar. A note already open fires no
+		// file-open, and switching between editing and reading rebuilds the bar,
+		// so the layout events redraw it too.
+		this.registerEvent(this.app.workspace.on('file-open', () => this.decorate()));
+		this.registerEvent(this.app.workspace.on('layout-change', () => this.decorate()));
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.decorate()));
 
 		this.registerEditorExtension(
 			ghosts({
@@ -121,11 +130,34 @@ export default class LooseEndsPlugin extends Plugin {
 					changed(file.path);
 					changed(old);
 					if (file instanceof TFile) filingRenamed(this.app, old, file.path);
+					// Moved in or out of the notes folder, a note gains or loses its pill.
+					this.decorate();
 				}),
 			);
 			if (data === null) void this.firstRun();
+			this.decorate();
 		});
 	}
+
+	onunload(): void {
+		this.unloaded = true;
+		undecorate(this.app);
+	}
+
+	private unloaded = false;
+
+	/**
+	 * Draw the File note pill on every open note. Deferred, because
+	 * `layout-change` fires before Obsidian rebuilds a view's actions, and
+	 * coalesced, because opening a note fires several events in a row.
+	 */
+	private readonly decorate = debounce(
+		() => {
+			if (!this.unloaded) decorate(this.context());
+		},
+		20,
+		true,
+	);
 
 	/** Read what every template asks, and draw the open notes again. */
 	private async readPrompts(): Promise<void> {
@@ -250,6 +282,7 @@ export default class LooseEndsPlugin extends Plugin {
 	private async settingsChanged(): Promise<void> {
 		this.syncAxisCommands();
 		announceInboxChange(this.app);
+		this.decorate();
 		if (this.settings.templateFolder !== this.promptsFrom) await this.readPrompts();
 	}
 }

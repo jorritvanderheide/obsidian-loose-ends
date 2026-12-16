@@ -10,7 +10,7 @@ around that.
 | --- | --- |
 | `src/core/` | Every decision. Pure: no Obsidian imports except type-only ones, no filesystem. Every file has a test named after it. |
 | `src/commands/` | **Add note** and **File note**, wired to Obsidian. |
-| `src/ui/` | The prompts and pickers, the inbox block, the note menu, the prompt drawing and the settings tab. |
+| `src/ui/` | The prompts and pickers, the inbox block, the note menu, the File note pill in a note's title bar (`view-actions.ts`), the prompt drawing and the settings tab. |
 | `src/mirror.ts` | Keeps the unfiled tag in step: one note, or every note in scope. |
 | `src/inbox.ts` | The vault side of the inbox block, and the log of when notes were filed. |
 | `src/templates.ts` | Reads the template folder. |

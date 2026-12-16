@@ -147,6 +147,9 @@ If you want to work on the plugin:
   at any time.
 - **Right-click** - File a note from its menu, in the file explorer or anywhere
   else Obsidian offers one.
+- **In the title bar** - A note that is still missing something shows a pill
+  in its title bar, named after your unfiled tag, or Unfiled if you have none.
+  Click it to file the note.
 - **Stop halfway** - Close a question, and the answers you already gave are
   kept.
 
@@ -302,7 +305,8 @@ you already use. You can set your own in Settings → Hotkeys.
 
 **File note** and **Set** are also on the right-click menu of every note in the
 notes folder: **File note** while the note is still missing something, and
-**Set** always.
+**Set** always. While a note is missing something, **File note** is also the
+pill in its title bar.
 
 <br/>
 

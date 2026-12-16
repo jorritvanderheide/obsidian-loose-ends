@@ -85,3 +85,35 @@
 .loose-ends-recent .nav-file-title:not(.is-active):not(:hover) .tree-item-inner {
 	color: var(--text-muted);
 }
+
+/*
+ * File note, in the title bar of a note waiting in the inbox. A pill rather
+ * than an icon, because it says what state the note is in, the way Paper
+ * Trail's reading status does beside it. `view-action` sizes for a square
+ * icon; this takes back only the width and padding, with a selector no
+ * theme's icon rule outweighs.
+ */
+.view-action.loose-ends-file {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	border-radius: var(--radius-s);
+	background-color: var(--background-modifier-hover);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+}
+
+.workspace-leaf .view-header .view-actions .view-action.loose-ends-file {
+	width: auto;
+	padding: var(--size-2-2) var(--size-4-2);
+}
+
+.loose-ends-file-icon {
+	display: flex;
+}
+
+.loose-ends-file-icon svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}

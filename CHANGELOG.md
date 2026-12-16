@@ -5,6 +5,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **File a note from its title bar.** A note that is still missing an answer
+  now shows a pill in its title bar, named after your unfiled tag, like Inbox,
+  or Unfiled if you have none. Click it to file the note. Hover over it to see
+  what is still missing.
+
 - **A renamed unfiled tag no longer leaves the old one behind.** When you
   changed **Unfiled tag**, from `unfiled` to `inbox` for example, notes that
   were waiting got the new tag and kept the old one, so they carried both.
