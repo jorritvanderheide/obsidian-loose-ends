@@ -4,9 +4,10 @@ import { fileNote, setAxis } from './commands/file-note';
 import type { Context } from './context';
 import type { TemplatePrompts } from './core/prompts';
 import { inScope } from './core/scope';
-import { activeAxes, loadSettings, mirrorKey, type Settings } from './core/settings';
+import { activeAxes, loadSettings, mirrorActive, mirrorKey, type Settings } from './core/settings';
 import { isTemplate } from './core/template';
 import { announceInboxChange, filingDeleted, filingRenamed } from './inbox';
+import { retiredTag } from './core/filing';
 import { syncMirror, sweepMirror } from './mirror';
 import { templatePrompts } from './templates';
 import { ghosts, redrawGhosts } from './ui/ghost';
@@ -37,6 +38,13 @@ export default class LooseEndsPlugin extends Plugin {
 	private axisCommands = new Set<string>();
 	/** What the last sweep checked against (`mirrorKey`), to notice it changing. */
 	private sweptFor: string | null = null;
+	/**
+	 * An unfiled tag the settings no longer use, waiting to come off every note
+	 * at the next sweep that writes one. Set when the settings close
+	 * (`retireTag`), never from a value half typed, and kept while the tag is
+	 * turned off, so turning it on again under a new name still replaces it.
+	 */
+	private formerTag = '';
 	private settingTab = new LooseEndsSettingTab(this.app, this);
 
 	async onload(): Promise<void> {
@@ -187,10 +195,26 @@ export default class LooseEndsPlugin extends Plugin {
 		await this.sweep(quiet);
 	}
 
+	/**
+	 * The settings closed with a different unfiled tag than they opened with:
+	 * `before` comes off every note at the next sweep. Changing it back
+	 * cancels that.
+	 */
+	retireTag(before: string): void {
+		this.formerTag = retiredTag(this.formerTag, before, this.settings.unfiledTag);
+		// A sweep earlier in the same visit, from Refresh tags or a removed
+		// axis, already matched the new settings, so the one on close would
+		// be skipped and the old tag would stay.
+		if (this.formerTag !== '') this.sweptFor = null;
+	}
+
 	/** Check every note in scope. `quiet` for the one on startup. */
 	async sweep(quiet = false): Promise<void> {
 		this.sweptFor = mirrorKey(this.settings);
-		const changed = await sweepMirror(this.app, this.settings);
+		const former = mirrorActive(this.settings) ? this.formerTag : '';
+		const changed = await sweepMirror(this.app, this.settings, former);
+		// Only the tag this sweep took off: one retired while it ran waits.
+		if (former !== '' && this.formerTag === former) this.formerTag = '';
 		if (quiet) return;
 		new Notice(changed === 0 ? "Every note's tags were already up to date." : `Updated the tags on ${changed} note${changed === 1 ? '' : 's'}.`);
 	}

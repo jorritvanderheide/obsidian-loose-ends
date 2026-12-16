@@ -111,7 +111,13 @@ through an untyped value. Read and write frontmatter through these two.
 - when an axis is removed, and when the settings tab closes after something
   in `mirrorKey` changed (the axes in effect, the unfiled tag, the notes folder
   or the template folder), through `sweepIfChanged`. Not on every keystroke
-  while an axis or a folder is being typed.
+  while an axis or a folder is being typed. When the unfiled tag is what
+  changed, the sweep also takes the old one off. The settings tab keeps the
+  tag as it was before the first keystroke (`tagBefore`) and hands it to
+  `retireTag` when it closes; the next sweep with the mirror on passes it on
+  as `formerTag`, then forgets it. Only in memory, on the device where the
+  setting was changed: a restart before the tab closes, or a sync that brings
+  notes tagged by the old settings, can leave the old tag on some notes.
 Not when a sync brings settings saved on another device
 (`onExternalSettingsChange`). Those are loaded into the same object, because
 the inbox blocks hold the one they were drawn with, and `sweptFor` is set to

@@ -63,11 +63,16 @@ export function mirrorIsCurrent(axes: readonly Axis[], tags: readonly string[], 
  * the list returned replaces it: null when the mirror is already current, and
  * null when the property holds something `readTags` can't take in, which
  * writing the list back would lose.
+ *
+ * `formerTag` is the unfiled tag the settings used before this one. Loose
+ * Ends wrote it, so it comes off in the same write; left on, every note that
+ * had it would carry both. Nothing is taken off while the mirror is off.
  */
-export function mirrorUpdate(axes: readonly Axis[], value: unknown, unfiledTag: string): string[] | null {
+export function mirrorUpdate(axes: readonly Axis[], value: unknown, unfiledTag: string, formerTag = ''): string[] | null {
 	const tags = readTags(value);
-	if (mirrorIsCurrent(axes, tags, unfiledTag) || !canRewriteTags(value)) return null;
-	return withMirror(axes, tags, unfiledTag);
+	const replacing = unfiledTag !== '' && formerTag !== '' && formerTag !== unfiledTag && tags.includes(formerTag);
+	if ((!replacing && mirrorIsCurrent(axes, tags, unfiledTag)) || !canRewriteTags(value)) return null;
+	return withMirror(axes, replacing ? withoutTag(tags, formerTag) : tags, unfiledTag);
 }
 
 /**
@@ -109,4 +114,17 @@ export function filedBy(axes: readonly Axis[], before: readonly string[], after:
  */
 export function filedNotice(axes: readonly Axis[], tags: readonly string[]): string | null {
 	return isFiled(axes, tags) ? 'Filed.' : null;
+}
+
+/**
+ * The unfiled tag still to come off every note, once the settings close with
+ * `before` changed to `now`.
+ *
+ * An empty `before` was no tag, so an older one still waiting stays: turned
+ * off and later on under a new name, the tag from before it was off is the one
+ * to replace. Changed back to the one waiting, nothing is replaced.
+ */
+export function retiredTag(waiting: string, before: string, now: string): string {
+	const next = before !== '' && before !== now ? before : waiting;
+	return next === now ? '' : next;
 }

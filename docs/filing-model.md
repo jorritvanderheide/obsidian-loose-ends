@@ -36,6 +36,11 @@ a tag tree can show a folder of unfiled notes.
 
 - It is **derived, never authoritative**. If it and the note disagree, the note
   wins and the tag is rewritten (`withMirror`).
+- A changed **Unfiled tag** replaces the old one: the sweep after the
+  settings close takes the old tag off every note in scope (`formerTag` in
+  `mirrorUpdate`), because Loose Ends wrote it. That includes a note where
+  someone typed the same tag. Only on the device where the setting changed;
+  see [Architecture](architecture.md#the-sweep) for when it is missed.
 - An empty **Unfiled tag** writes none and takes none off. A vault that never
   turned it on is left exactly as it was, including having no `tags` key.
 - Every write the listener makes is guarded by `mirrorIsCurrent`. An answer

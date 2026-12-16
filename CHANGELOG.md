@@ -3,6 +3,18 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **A renamed unfiled tag no longer leaves the old one behind.** When you
+  changed **Unfiled tag**, from `unfiled` to `inbox` for example, notes that
+  were waiting got the new tag and kept the old one, so they carried both.
+  Now the old tag comes off every note in your notes folder when you close
+  the settings, on the device where you changed it, also where you typed it
+  yourself. If your notes already
+  carry both from before, or another device wrote the old tag again before
+  the new settings reached it, remove the old tag by hand or with a search
+  and replace.
+
 ## 2.0.0
 
 2.0.0 changes which notes get the unfiled tag in two cases. As soon as the

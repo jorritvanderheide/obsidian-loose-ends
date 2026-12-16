@@ -10,6 +10,12 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 	 * then the field is out of the page, and iOS doesn't report a change for it.
 	 */
 	private namespaceFields = new Map<Axis, () => boolean>();
+	/**
+	 * The unfiled tag as it was before this visit to the settings changed it,
+	 * or null while it hasn't. Every keystroke is saved, so this is the only
+	 * place the old tag survives until the tab closes.
+	 */
+	private tagBefore: string | null = null;
 
 	constructor(
 		app: App,
@@ -123,6 +129,8 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 	 */
 	hide(): void {
 		const changed = [...this.namespaceFields.values()].map((apply) => apply()).some(Boolean);
+		if (this.tagBefore !== null) this.plugin.retireTag(this.tagBefore);
+		this.tagBefore = null;
 		super.hide();
 		void (changed ? this.plugin.saveSettings() : Promise.resolve()).then(() => this.plugin.sweepIfChanged());
 	}
@@ -133,7 +141,10 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 		if (key === 'notesFolder') settings.notesFolder = text;
 		else if (key === 'templateFolder') settings.templateFolder = text;
 		else if (key === 'rememberTemplate') settings.rememberTemplate = value === true;
-		else if (key === 'unfiledTag') settings.unfiledTag = bareTag(text);
+		else if (key === 'unfiledTag') {
+			this.tagBefore ??= settings.unfiledTag;
+			settings.unfiledTag = bareTag(text);
+		}
 		await this.plugin.saveSettings();
 	}
 }

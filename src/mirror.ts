@@ -16,16 +16,17 @@ import { cachedTags, editFrontmatter } from './frontmatter';
  * that is already right, and once inside `processFrontMatter` against what is
  * actually on disk, because the cache can be a moment behind. `mirrorUpdate`
  * makes both, and also leaves alone a `tags` property it can't write back
- * whole.
+ * whole. `formerTag`, an unfiled tag the settings no longer use, comes off in
+ * the same write.
  */
-export async function syncMirror(app: App, file: TFile, settings: Settings): Promise<boolean> {
+export async function syncMirror(app: App, file: TFile, settings: Settings, formerTag = ''): Promise<boolean> {
 	if (!mirrorActive(settings) || !inScope(file.path, settings)) return false;
 	const axes = activeAxes(settings);
-	if (mirrorUpdate(axes, cachedTags(app, file), settings.unfiledTag) === null) return false;
+	if (mirrorUpdate(axes, cachedTags(app, file), settings.unfiledTag, formerTag) === null) return false;
 
 	let wrote = false;
 	await editFrontmatter(app, file, (frontmatter) => {
-		const next = mirrorUpdate(axes, frontmatter.tags, settings.unfiledTag);
+		const next = mirrorUpdate(axes, frontmatter.tags, settings.unfiledTag, formerTag);
 		if (next === null) return;
 		if (next.length === 0) delete frontmatter.tags;
 		else frontmatter.tags = next;
@@ -34,11 +35,14 @@ export async function syncMirror(app: App, file: TFile, settings: Settings): Pro
 	return wrote;
 }
 
-/** Bring every note in scope in line. For after the vocabulary changes. */
-export async function sweepMirror(app: App, settings: Settings): Promise<number> {
+/**
+ * Bring every note in scope in line. For after the vocabulary changes, or the
+ * unfiled tag: `formerTag` is the one it replaced, taken off every note.
+ */
+export async function sweepMirror(app: App, settings: Settings, formerTag = ''): Promise<number> {
 	let changed = 0;
 	for (const file of app.vault.getMarkdownFiles()) {
-		if (await syncMirror(app, file, settings)) changed += 1;
+		if (await syncMirror(app, file, settings, formerTag)) changed += 1;
 	}
 	return changed;
 }

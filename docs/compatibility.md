@@ -45,7 +45,8 @@ note, or writing in a template, is breaking.
 - **Answers** are written as `<namespace>/<value>`, replacing every other tag
   under that namespace and the bare namespace (`withValue`).
 - **The unfiled tag** is written exactly as set, and only the one in the
-  settings is ever taken off. A release that wrote it differently (another
+  settings is ever taken off, along with the one it replaced in the sweep
+  after the setting changes (`formerTag`). A release that wrote it differently (another
   case, a prefix, a `#`) would leave the old one on every note.
 - **An empty unfiled tag** means Loose Ends never edits a note on its own:
   only an answer you pick is written. A vault that never set one must stay

@@ -200,8 +200,13 @@ folder in Tag Along. If it ever disagrees with your answers, your answers win.
 That's also why it's never out of date. If you delete the tag by hand, it comes
 back, and once you answer the last question, it goes. After you change the axes,
 a folder or the unfiled tag, every note in the notes folder is checked again
-when you close the settings. With Obsidian Sync, your other devices take the
-new settings as soon as they arrive, along with the tags this check wrote.
+when you close the settings. If you renamed the unfiled tag, from `unfiled` to
+`inbox` for example, that check takes the old tag off every note, including
+notes where you typed that tag yourself. With Obsidian Sync, your other devices
+take the new settings as soon as they arrive, along with the tags this check
+wrote. A device that writes the old tag again before the new settings reach it
+can leave it on some notes, and so can quitting Obsidian with the settings
+still open. Remove it from those by hand.
 
 ### 6.3 Only the exact values count
 
@@ -364,7 +369,9 @@ these:
 - **Answers:** The tag you pick when it asks about an axis, in the note's
   `tags` property. Any other tag under that axis is replaced.
 - **The unfiled tag:** Added when a note is missing an answer, and taken off
-  when it isn't.
+  when it isn't. After you change **Unfiled tag**, the old one is taken off
+  every note in your notes folder when you close the settings, also where you
+  typed it yourself.
 - **New notes:** **Add note** makes the note you ask for.
 
 When it adds a tag, it keeps the `tags` list sorted, the way the Linter plugin

@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { answerUpdate, filedBy, filedNotice, isFiled, mirrorIsCurrent, mirrorUpdate, missingAxes, withMirror } from '../src/core/filing';
+import {
+	answerUpdate,
+	filedBy,
+	filedNotice,
+	isFiled,
+	mirrorIsCurrent,
+	mirrorUpdate,
+	missingAxes,
+	retiredTag,
+	withMirror,
+} from '../src/core/filing';
 import type { Axis } from '../src/core/vocabulary';
 
 const domain: Axis = { namespace: 'domain', values: ['phd', 'vault', 'personal'] };
@@ -120,6 +130,42 @@ describe('mirrorUpdate', () => {
 	it('writes nothing when no mirror tag is set', () => {
 		expect(mirrorUpdate(axes, [2024, 'project'], '')).toBeNull();
 	});
+
+	// Changing the unfiled tag in the settings left the old one on every note,
+	// so an unfiled note carried both.
+	describe('with a former unfiled tag', () => {
+		const FORMER = 'unfiled';
+
+		it('replaces it on an unfiled note', () => {
+			expect(mirrorUpdate(axes, ['domain/phd', FORMER], UNFILED, FORMER)).toEqual(['domain/phd', UNFILED]);
+		});
+
+		it('takes it off a note that already has the new tag', () => {
+			expect(mirrorUpdate(axes, ['domain/phd', FORMER, UNFILED], UNFILED, FORMER)).toEqual(['domain/phd', UNFILED]);
+		});
+
+		it('takes it off a filed note', () => {
+			expect(mirrorUpdate(axes, ['domain/phd', 'source/ai', FORMER], UNFILED, FORMER)).toEqual(['domain/phd', 'source/ai']);
+		});
+
+		it('writes nothing to a note without it that is already right', () => {
+			expect(mirrorUpdate(axes, ['domain/phd', UNFILED], UNFILED, FORMER)).toBeNull();
+		});
+
+		it('settles after one write', () => {
+			const written = mirrorUpdate(axes, ['domain/phd', FORMER], UNFILED, FORMER);
+			expect(mirrorUpdate(axes, written, UNFILED, FORMER)).toBeNull();
+		});
+
+		it('takes nothing off when the tag is unchanged', () => {
+			expect(mirrorUpdate(axes, ['domain/phd', UNFILED], UNFILED, UNFILED)).toBeNull();
+		});
+
+		// An empty unfiled tag means Loose Ends never edits a note on its own.
+		it('takes nothing off when the mirror is turned off', () => {
+			expect(mirrorUpdate(axes, ['domain/phd', FORMER], '', FORMER)).toBeNull();
+		});
+	});
 });
 
 describe('answerUpdate', () => {
@@ -191,5 +237,30 @@ describe('filedNotice', () => {
 
 	it('says nothing while an answer is missing', () => {
 		expect(filedNotice(axes, ['domain/phd'])).toBeNull();
+	});
+});
+
+describe('retiredTag', () => {
+	it('is the tag the settings opened with, once it changed', () => {
+		expect(retiredTag('', 'unfiled', 'inbox')).toBe('unfiled');
+	});
+
+	it('is nothing when the tag was changed back', () => {
+		expect(retiredTag('', 'inbox', 'inbox')).toBe('');
+	});
+
+	// Turned off, then on under a new name: the tag from before it was off goes.
+	it('keeps an older tag waiting while the tag is turned off and on', () => {
+		const off = retiredTag('', 'inbox', '');
+		expect(off).toBe('inbox');
+		expect(retiredTag(off, '', 'todo')).toBe('inbox');
+	});
+
+	it('drops the waiting tag when it becomes the tag again', () => {
+		expect(retiredTag('inbox', '', 'inbox')).toBe('');
+	});
+
+	it('replaces an older waiting tag with the newer one', () => {
+		expect(retiredTag('unfiled', 'inbox', 'todo')).toBe('inbox');
 	});
 });
