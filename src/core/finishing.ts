@@ -2,8 +2,9 @@
 //
 // Filed is read off the tags: every axis answered. Finished can't be: nothing
 // in a note says you are done with it but you. So it is the one state Loose
-// Ends stores, as the inbox tag, and only two things write it: Add note puts
-// it on every note it makes, and Finish note takes it off. Nothing derives it,
+// Ends stores, as the inbox tag, and only three things write it: Add note
+// puts it on every note it makes, Finish note takes it off, and Put back in
+// inbox puts it on again, for a note finished too soon. Nothing derives it,
 // nothing sweeps it, and the mirror listener passes it through like any other
 // tag.
 
@@ -12,6 +13,14 @@ import { canRewriteTags, readTags, withTag, withoutTag } from './tags';
 /** Whether a note waits in the inbox: it carries the inbox tag. Never with no inbox tag set. */
 export function isUnfinished(tags: readonly string[], inboxTag: string): boolean {
 	return inboxTag !== '' && tags.includes(inboxTag);
+}
+
+/**
+ * Whether a note can be put back in the inbox: there is one, and the note
+ * isn't in it. The way back from Finish note, which a single click runs.
+ */
+export function canPutBack(tags: readonly string[], inboxTag: string): boolean {
+	return inboxTag !== '' && !tags.includes(inboxTag);
 }
 
 /**

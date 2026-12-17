@@ -14,7 +14,7 @@ import { canRewriteTags, readTags } from '../core/tags';
 import { cachedTags, editFrontmatter } from '../frontmatter';
 import { questionFor, type Axis } from '../core/vocabulary';
 import { logFiling } from '../inbox';
-import { activeNote, finishTag } from '../mirror';
+import { activeNote, finishTag, startNote } from '../mirror';
 import { choose } from '../ui/choose';
 
 /**
@@ -159,6 +159,15 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
 	logFiling(context.app, file.path);
 	const missing = missingAxes(activeAxes(settings), readTags(cachedTags(context.app, file)));
 	new Notice(finishedNotice(missing));
+}
+
+/**
+ * Put a finished note back in the inbox: the way back from Finish note, which
+ * the title bar pill runs on one click. Written the way Add note writes it.
+ */
+export async function putBack(context: Context, file: TFile): Promise<void> {
+	const wrote = await startNote(context.app, file, context.settings);
+	new Notice(wrote ? 'Back in your inbox.' : UNREADABLE_TAGS);
 }
 
 /** Change one axis on a note, the one given or the one open, whether or not it was already answered. */

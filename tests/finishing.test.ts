@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { finishUpdate, inboxRenameUpdate, isUnfinished, startUpdate } from '../src/core/finishing';
+import { canPutBack, finishUpdate, inboxRenameUpdate, isUnfinished, startUpdate } from '../src/core/finishing';
 
 const INBOX = 'inbox';
 
@@ -12,6 +12,21 @@ describe('isUnfinished', () => {
 	// No inbox, so nothing is unfinished, whatever tags a note happens to carry.
 	it('is never true without an inbox tag', () => {
 		expect(isUnfinished(['inbox'], '')).toBe(false);
+	});
+});
+
+describe('canPutBack', () => {
+	it('is a note outside the inbox, when there is one', () => {
+		expect(canPutBack(['source/own'], INBOX)).toBe(true);
+		expect(canPutBack([], INBOX)).toBe(true);
+	});
+
+	it('is never a note already in it', () => {
+		expect(canPutBack(['inbox', 'source/own'], INBOX)).toBe(false);
+	});
+
+	it('is never true without an inbox tag', () => {
+		expect(canPutBack(['source/own'], '')).toBe(false);
 	});
 });
 

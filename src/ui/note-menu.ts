@@ -2,10 +2,10 @@
 // file explorer, so the two cannot drift apart.
 
 import type { Menu, TFile } from 'obsidian';
-import { fileNote, finishNote, setAxis } from '../commands/file-note';
+import { fileNote, finishNote, putBack, setAxis } from '../commands/file-note';
 import type { Context } from '../context';
 import { isFiled } from '../core/filing';
-import { isUnfinished } from '../core/finishing';
+import { canPutBack, isUnfinished } from '../core/finishing';
 import { activeAxes, inboxTagOf } from '../core/settings';
 import { readTags } from '../core/tags';
 import { cachedTags } from '../frontmatter';
@@ -14,17 +14,27 @@ import { cachedTags } from '../frontmatter';
  * Finish note while the note waits in the inbox, File note while it owes an
  * answer, in that order, and Set for every axis whether or not it is answered:
  * an answer given in a hurry is the one most likely to want changing. A note
- * owing both gets both, so it can be filed before it's finished too.
+ * owing both gets both, so it can be filed before it's finished too. A
+ * finished note gets Put back in inbox where Finish note was: the pill
+ * finishes on one click, and nothing else puts the inbox tag on again.
  */
 export function addFilingItems(menu: Menu, context: Context, file: TFile): void {
 	const axes = activeAxes(context.settings);
 	const tags = readTags(cachedTags(context.app, file));
-	if (isUnfinished(tags, inboxTagOf(context.settings))) {
+	const inboxTag = inboxTagOf(context.settings);
+	if (isUnfinished(tags, inboxTag)) {
 		menu.addItem((item) =>
 			item
 				.setTitle('Finish note')
 				.setIcon('check')
 				.onClick(() => void finishNote(context, file)),
+		);
+	} else if (canPutBack(tags, inboxTag)) {
+		menu.addItem((item) =>
+			item
+				.setTitle('Put back in inbox')
+				.setIcon('inbox')
+				.onClick(() => void putBack(context, file)),
 		);
 	}
 	if (!isFiled(axes, tags)) {

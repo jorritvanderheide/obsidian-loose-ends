@@ -3,6 +3,10 @@
 // while an answer is missing. Finishing first: it is about the content, and
 // you file a note once you know what it is.
 //
+// It says what a click does, in the words of the command it runs. It was once
+// named after the note's state (Inbox, Unfiled), and a click on "Inbox"
+// finished the note without having said so.
+//
 // The inbox block is where you go to work through them; this is for the note
 // you already have open, so it is one click where your hand already is.
 //
@@ -13,7 +17,7 @@ import { fileNote, finishNote } from '../commands/file-note';
 import type { Context } from '../context';
 import { isFiled, missingAxes } from '../core/filing';
 import { isUnfinished } from '../core/finishing';
-import { inboxLabel, nextLabel } from '../core/inbox';
+import { nextLabel } from '../core/inbox';
 import { inScope } from '../core/scope';
 import { activeAxes, inboxTagOf } from '../core/settings';
 import { readTags } from '../core/tags';
@@ -72,12 +76,14 @@ function decorateOne(context: Context, view: MarkdownView): void {
 	// Drawn again only when what it says changed: this runs after every
 	// change to any note, and rebuilding it makes a tooltip being read blink.
 	const missing = missingAxes(axes, tags);
-	const label = unfinished ? inboxLabel(inboxTag) : inboxLabel(settings.unfiledTag);
-	const hint = `${unfinished ? 'Finish note' : 'File note'}. ${nextLabel(missing, unfinished)}.`;
+	// The inbox block's own icon for each step, so the two read as one.
+	const label = unfinished ? 'Finish note' : 'File note';
+	const icon = unfinished ? 'check' : 'tag';
+	const hint = `${nextLabel(missing, unfinished)}.`;
 	if (pill.dataset.label === label && pill.getAttribute('aria-label') === hint) return;
 	pill.dataset.label = label;
 	pill.empty();
-	setIcon(pill.createSpan({ cls: 'loose-ends-file-icon' }), 'inbox');
+	setIcon(pill.createSpan({ cls: 'loose-ends-file-icon' }), icon);
 	pill.createSpan({ text: label });
 	pill.setAttribute('aria-label', hint);
 }

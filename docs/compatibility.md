@@ -48,8 +48,8 @@ note, or writing in a template, is breaking.
   settings is ever taken off, along with the one it replaced in the sweep
   after the setting changes (`formerTag`). A release that wrote it differently (another
   case, a prefix, a `#`) would leave the old one on every note.
-- **The inbox tag** is written exactly as set, by Add note and Finish note
-  only (`startUpdate`, `finishUpdate`), and moved to the new name when it is
+- **The inbox tag** is written exactly as set, by Add note, Finish note and
+  Put back in inbox only (`startUpdate`, `finishUpdate`), and moved to the new name when it is
   renamed (`inboxRenameUpdate`). It is never derived or swept: a release that
   took it off by any rule would take notes out of someone's inbox that they
   hadn't finished. An empty inbox tag writes none, and the sweep never takes

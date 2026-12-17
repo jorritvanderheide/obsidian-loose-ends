@@ -93,9 +93,9 @@
 }
 
 /*
- * File note, in the title bar of a note waiting in the inbox. A pill rather
- * than an icon, because it says what state the note is in, the way Paper
- * Trail's reading status does beside it. `view-action` sizes for a square
+ * Finish note or File note, in the title bar of a note waiting on one. A pill
+ * rather than an icon, because it says in words what a click does, beside
+ * Paper Trail's reading status. `view-action` sizes for a square
  * icon; this takes back only the width and padding, with a selector no
  * theme's icon rule outweighs.
  */

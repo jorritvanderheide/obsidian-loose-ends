@@ -147,11 +147,12 @@ If you want to work on the plugin:
   at any time.
 - **Right-click** - File a note from its menu, in the file explorer or anywhere
   else Obsidian offers one.
-- **In the title bar** - A note that is still missing something shows a pill
-  in its title bar, named after your unfiled tag, or Unfiled if you have none.
-  Click it to file the note. A note in your inbox shows a pill named after
-  your inbox tag instead, and clicking that finishes the note. Finishing comes
-  first: once you're done with the content, you file the note.
+- **In the title bar** - A note in your inbox shows a **Finish note** pill in
+  its title bar, and clicking it finishes the note. A finished note that is
+  still missing something shows **File note** there. Finishing comes first:
+  once you're done with the content, you file the note.
+- **Put back in inbox** - Finished a note too soon? Right-click it and choose
+  **Put back in inbox**.
 - **Stop halfway** - Close a question, and the answers you already gave are
   kept.
 
@@ -224,8 +225,9 @@ The inbox tag works the other way round, because no tag can tell whether
 you're done with a note. **Add note** puts it on every note it makes, even when
 the template already answered every axis, and only **Finish note** takes it
 off. Finish note asks nothing: a finished note that's still missing an answer
-is unfiled, and you file it next. Nothing else adds or removes the inbox tag,
-and you can add or remove it by hand. If you rename it, every note with the old
+is unfiled, and you file it next. **Put back in inbox**, in a finished note's
+menu, puts the tag on again. Nothing else adds or removes the inbox tag, and
+you can add or remove it by hand. If you rename it, every note with the old
 one gets the new one when you close the settings. If you empty it, the notes
 keep the tag they have. Give the two tags different names: with `inbox` as
 your unfiled tag, rename that one to `unfiled` first, and the notes that had
@@ -341,7 +343,8 @@ notes folder: **File note** while the note is still missing something, and
 **Set** always. While a note is missing something, **File note** is also the
 pill in its title bar. A note in your inbox has **Finish note** in its menu,
 above File note when it's also missing something, and **Finish note** is its
-pill until it's finished.
+pill until it's finished. Once it's finished, its menu has **Put back in
+inbox**, which puts your inbox tag on it again.
 
 <br/>
 
@@ -417,8 +420,9 @@ these:
   typed it yourself. If the old one is your inbox tag now, it stays: on those
   notes it says they are unfinished.
 - **The inbox tag:** With **Inbox tag** set, put on every note **Add note**
-  makes, and taken off by **Finish note**. After you rename it, every note
-  with the old one gets the new one when you close the settings.
+  makes, and taken off by **Finish note**. **Put back in inbox** puts it on a
+  finished note again. After you rename it, every note with the old one gets
+  the new one when you close the settings.
 - **New notes:** **Add note** makes the note you ask for. With **Write prompts
   into notes** on, the template's prompts stay in it as HTML comments.
 
@@ -432,8 +436,8 @@ as a plain list. A comma or space separated string becomes a list, a leading
 If the `tags` property holds something that isn't a tag, like a nested list,
 writing it back would lose that entry, so Loose Ends leaves the property as it
 is. The unfiled tag and the inbox tag aren't added or taken off there, and
-**Add note**, **File note**, **Finish note** and **Set** say why instead of
-writing.
+**Add note**, **File note**, **Finish note**, **Put back in inbox** and **Set**
+say why instead of writing.
 
 ### 11.3 What it stores
 

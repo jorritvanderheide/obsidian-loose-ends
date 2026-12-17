@@ -16,6 +16,14 @@ breaking is in [Compatibility](docs/compatibility.md).
   date it shows the name with the date. It also says straight away when a
   note with that name already exists.
 
+- **The title bar pill says what it does.** It was named after your inbox tag
+  or your unfiled tag, and clicking it finished or filed the note. It now
+  reads **Finish note** or **File note**, with the icon the inbox block uses
+  for that step.
+
+- **Put back in inbox.** A finished note has this in its right-click menu. It
+  puts your inbox tag on the note again, for a note you finished too soon.
+
 ## 2.3.0
 
 - **An inbox for unfinished notes.** Set the new **Inbox tag**, and every
