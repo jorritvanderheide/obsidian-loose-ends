@@ -245,6 +245,17 @@ describe('filedNotice', () => {
 });
 
 describe('retiredTag', () => {
+	// Unfiled went unfiled → inbox (the inbox tag) → x: `unfiled` is still the one to take off.
+	it('keeps the tag waiting when the one replaced was the inbox tag, which wrote nothing', () => {
+		expect(retiredTag('unfiled', 'inbox', 'x', 'inbox')).toBe('unfiled');
+	});
+
+	// On those notes it says they're unfinished now, and only their author changes that.
+	it('never waits to take off the inbox tag', () => {
+		expect(retiredTag('', 'inbox', 'unfiled', 'inbox')).toBe('');
+		expect(retiredTag('inbox', '', 'unfiled', 'inbox')).toBe('');
+	});
+
 	it('is the tag the settings opened with, once it changed', () => {
 		expect(retiredTag('', 'unfiled', 'inbox')).toBe('unfiled');
 	});

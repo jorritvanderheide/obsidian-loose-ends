@@ -126,7 +126,11 @@ export function filedNotice(axes: readonly Axis[], tags: readonly string[], unfi
  * off and later on under a new name, the tag from before it was off is the one
  * to replace. Changed back to the one waiting, nothing is replaced.
  */
-export function retiredTag(waiting: string, before: string, now: string): string {
-	const next = before !== '' && before !== now ? before : waiting;
-	return next === now ? '' : next;
+export function retiredTag(waiting: string, before: string, now: string, inboxTag = ''): string {
+	// An unfiled tag that was the inbox tag wrote nothing while it was, so it replaces nothing
+	// waiting either; and a tag that is the inbox tag now says a note is unfinished, which only its
+	// author changes, so it never waits to come off.
+	const replacing = before !== '' && before !== now && before !== inboxTag;
+	const next = replacing ? before : waiting;
+	return next === now || next === inboxTag ? '' : next;
 }
