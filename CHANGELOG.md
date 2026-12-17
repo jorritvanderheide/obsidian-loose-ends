@@ -3,7 +3,7 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.3.0
 
 - **An inbox for unfinished notes.** Set the new **Inbox tag**, and every
   note **Add note** makes starts in your inbox, even when its template
