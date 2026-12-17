@@ -79,7 +79,12 @@ wrote. The details are in [Templates](templates.md).
   placeholder is not breaking; renaming or removing one is.
 - **Prompts**: an HTML comment right under a template heading. A note is
   matched to its template by its headings, never by a stored marker, so a
-  change to either rule changes which prompts existing notes show.
+  change to either rule changes which prompts existing notes show. A section
+  ends at the next heading of its own level or higher, or at the next heading
+  the template has; a deeper heading of the note's own counts as written in
+  it. With **Write prompts into notes** on, the comment right under such a
+  heading in a note is read as its prompt and never counts as written, so
+  changing that rule changes what notes already carrying comments look like.
 - **The inbox block** is a `loose-ends` code block (`INBOX_BLOCK`). Its name
   can't change. What's inside it is ignored today, so an option added later
   needs an empty block to keep meaning what it means now.

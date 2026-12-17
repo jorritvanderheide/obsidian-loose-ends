@@ -215,8 +215,10 @@ export interface NoteComment {
 	text: string;
 	/** Whether anything besides the comment is written in its section. */
 	written: boolean;
-	/** Whether the line under it is blank, so hiding it can take that line along. */
+	/** Whether the line under it is blank: the line live preview draws the prompt on. */
 	blankAfter: boolean;
+	/** Whether the line above it is blank, so hiding it can take that line along. */
+	blankBefore: boolean;
 }
 
 /**
@@ -256,6 +258,7 @@ export function noteComments(note: string, templates: readonly TemplatePrompts[]
 			text: comment.text,
 			written: !onlyBlanksAfter(lines, comment.end, ends),
 			blankAfter: comment.end + 1 < lines.length && lines[comment.end + 1]?.trim() === '',
+			blankBefore: comment.start - 1 > heading.line && lines[comment.start - 1]?.trim() === '',
 		});
 	}
 	return [...found.values()].sort((a, b) => a.start - b.start);

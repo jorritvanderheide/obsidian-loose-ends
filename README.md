@@ -284,7 +284,10 @@ If you'd like to read or edit the prompt in source mode, turn on **Write
 prompts into notes**. Add note then keeps the comment in the note. Live
 preview still shows it faintly while the section is empty, and hides it once
 you've written there. Rewording the template then doesn't change the prompts
-already in your notes.
+already in your notes. A comment in a note is only shown as a prompt while
+the template still has a prompt under that heading. Remove the prompt from the
+template, or turn the setting off again, and the comments already in your
+notes show as plain comments.
 
 Loose Ends tells which template a note came from by its headings. If a template
 has no heading besides its title, there's nothing to tell it by, and its prompts
@@ -367,10 +370,10 @@ doesn't send anything anywhere.
 ### 11.1 What it reads
 
 - **Notes:** The `tags` property of the notes in your notes folder, which it
-  gets from Obsidian's own index of your notes, and the headings of the note
-  you're editing, to show its prompts. With **Write prompts into notes** on,
-  also the comments under those headings and whether anything is written below
-  them.
+  gets from Obsidian's own index of your notes, and the text of the note
+  you're editing: its headings and whether anything is written under them, to
+  show its prompts. With **Write prompts into notes** on, also the comments
+  under those headings.
 - **Templates:** The Markdown files in your template folder, for **Add note**
   and the prompts.
 

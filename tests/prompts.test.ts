@@ -223,14 +223,16 @@ describe('noteComments', () => {
 	it('counts what is written under the comment, never the comment itself', () => {
 		const note = ['# X', '', '<!-- Waarom? -->', '', 'Omdat.', '', '## Notities', '', '<!-- Een regel per link. -->', ''].join('\n');
 		expect(noteComments(note, templates)).toEqual([
-			{ start: 2, end: 2, text: 'Waarom?', written: true, blankAfter: true },
-			{ start: 8, end: 8, text: 'Een regel per link.', written: false, blankAfter: true },
+			{ start: 2, end: 2, text: 'Waarom?', written: true, blankAfter: true, blankBefore: true },
+			{ start: 8, end: 8, text: 'Een regel per link.', written: false, blankAfter: true, blankBefore: true },
 		]);
 	});
 
 	it('reads a comment over several lines, and words changed in the note', () => {
 		const note = ['# X', '', '## Notities', '<!-- Mijn eigen', '     vraag -->', '- [[a]]'].join('\n');
-		expect(noteComments(note, templates)).toEqual([{ start: 3, end: 4, text: 'Mijn eigen vraag', written: true, blankAfter: false }]);
+		expect(noteComments(note, templates)).toEqual([
+			{ start: 3, end: 4, text: 'Mijn eigen vraag', written: true, blankAfter: false, blankBefore: false },
+		]);
 	});
 
 	it('leaves a comment alone under a heading the template asks nothing under', () => {

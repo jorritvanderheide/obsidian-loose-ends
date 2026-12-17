@@ -41,7 +41,7 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 			},
 			{
 				name: 'Template folder',
-				desc: "Add note offers every Markdown file in this folder as a template. In a template, {{title}} becomes the note's name, {{date}} becomes today's date as YYYY-MM-DD, and the cursor starts at {{cursor}}. Use {{date:YYYY-MM}} or {{date:YYYY}} for just the month or the year. With {{date}} in the title heading, the note's name gets the date too, unless you type a date yourself. An HTML comment right under a heading is shown faintly in the note as a prompt, and never copied into it.",
+				desc: "Add note offers every Markdown file in this folder as a template. In a template, {{title}} becomes the note's name, {{date}} becomes today's date as YYYY-MM-DD, and the cursor starts at {{cursor}}. Use {{date:YYYY-MM}} or {{date:YYYY}} for just the month or the year. With {{date}} in the title heading, the note's name gets the date too, unless you type a date yourself. An HTML comment right under a heading is shown faintly in the note as a prompt. It's only copied into the note when Write prompts into notes is on.",
 				control: { type: 'folder', key: 'templateFolder' },
 			},
 			{
