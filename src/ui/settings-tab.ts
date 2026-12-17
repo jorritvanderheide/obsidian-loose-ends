@@ -145,14 +145,24 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 	 */
 	hide(): void {
 		const changed = [...this.namespaceFields.values()].map((apply) => apply()).some(Boolean);
+		// The inbox only existed when the settings opened if its tag differed from the unfiled tag then.
+		// One equal to it wrote nothing, so there is nothing of it to move.
+		const unfiledAtOpen = this.tagBefore ?? this.plugin.settings.unfiledTag;
+		const inboxBefore = this.inboxBefore !== null && this.inboxBefore !== unfiledAtOpen ? this.inboxBefore : null;
 		if (this.tagBefore !== null) this.plugin.retireTag(this.tagBefore);
 		this.tagBefore = null;
-		const inboxBefore = this.inboxBefore;
 		this.inboxBefore = null;
 		super.hide();
-		// The inbox tag moves on the notes first, so the sweep after it never sees the old one.
+		// The inbox tag moves on the notes first, so the sweep after it never sees the old one. A note
+		// that can't be rewritten stops the move, not the save or the sweep.
 		void (async () => {
-			if (inboxBefore !== null && inboxBefore !== this.plugin.settings.inboxTag) await this.plugin.retireInboxTag(inboxBefore);
+			if (inboxBefore !== null && inboxBefore !== this.plugin.settings.inboxTag) {
+				try {
+					await this.plugin.retireInboxTag(inboxBefore);
+				} catch (error) {
+					console.error('loose-ends:retire-inbox', error);
+				}
+			}
 			if (changed) await this.plugin.saveSettings();
 			await this.plugin.sweepIfChanged();
 		})();

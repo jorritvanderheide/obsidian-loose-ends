@@ -128,7 +128,7 @@ export async function addNote(context: Context): Promise<void> {
 		const file = await context.app.vault.create(notePath(folder, note.name), text);
 		if (!(await startNote(context.app, file, context.settings))) {
 			new Notice(
-				"Loose Ends didn't put this note in your inbox, because its tags property holds something that isn't a tag, like a nested list. Make every entry in it a plain tag in the template.",
+				"Loose Ends didn't put this note in your inbox, because it couldn't rewrite the note's tags: its properties can't be read, or its tags property holds something that isn't a tag, like a nested list. Fix that in the template.",
 			);
 		}
 		const leaf = context.app.workspace.getLeaf(false);

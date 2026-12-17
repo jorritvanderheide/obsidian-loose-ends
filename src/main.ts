@@ -239,7 +239,10 @@ export default class LooseEndsPlugin extends Plugin {
 	 * cancels that.
 	 */
 	retireTag(before: string): void {
-		this.formerTag = retiredTag(this.formerTag, before, this.settings.unfiledTag);
+		// An unfiled tag that was the inbox tag wrote nothing while it was (`unfiledTagOf`), so it
+		// replaces nothing waiting either: passed as no tag, the one waiting stays.
+		const retired = before === this.settings.inboxTag ? '' : before;
+		this.formerTag = retiredTag(this.formerTag, retired, this.settings.unfiledTag);
 		// On these notes it now says they're unfinished, which only you can change. Forgotten here
 		// rather than skipped at the sweep, or a later sweep, after the inbox tag changed, would take it.
 		if (this.formerTag === this.settings.inboxTag) this.formerTag = '';

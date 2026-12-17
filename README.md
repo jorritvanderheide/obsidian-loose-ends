@@ -430,7 +430,8 @@ as a plain list. A comma or space separated string becomes a list, a leading
 If the `tags` property holds something that isn't a tag, like a nested list,
 writing it back would lose that entry, so Loose Ends leaves the property as it
 is. The unfiled tag and the inbox tag aren't added or taken off there, and
-**File note**, **Finish note** and **Set** say why instead of writing.
+**Add note**, **File note**, **Finish note** and **Set** say why instead of
+writing.
 
 ### 11.3 What it stores
 

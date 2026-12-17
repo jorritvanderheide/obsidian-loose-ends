@@ -14,8 +14,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   block and the title bar pill go by each note's next step: finishing first,
   then filing, so a note moves down the block as you work on it. Finish note
   says when a note still needs filing, and filing a note that's still in your
-  inbox says that too. The setting is empty by default, so nothing changes
-  until you set it.
+  inbox says that too. With an inbox, **Recently filed** becomes **Recently
+  done**: the notes you finished and filed. The setting is empty by default,
+  so nothing changes until you set it.
 
 ## 2.2.0
 

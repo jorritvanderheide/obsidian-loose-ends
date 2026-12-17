@@ -63,12 +63,17 @@ export async function startNote(app: App, file: TFile, settings: Settings): Prom
 		return true;
 	}
 	let wrote = false;
-	await editFrontmatter(app, file, (frontmatter) => {
-		if (!canRewriteTags(frontmatter.tags)) return;
-		const mirrored = withMirror(activeAxes(settings), readTags(frontmatter.tags), unfiledTagOf(settings));
-		frontmatter.tags = startUpdate(mirrored, inboxTag) ?? mirrored;
-		wrote = true;
-	});
+	try {
+		await editFrontmatter(app, file, (frontmatter) => {
+			if (!canRewriteTags(frontmatter.tags)) return;
+			const mirrored = withMirror(activeAxes(settings), readTags(frontmatter.tags), unfiledTagOf(settings));
+			frontmatter.tags = startUpdate(mirrored, inboxTag) ?? mirrored;
+			wrote = true;
+		});
+	} catch (error) {
+		// Properties Obsidian can't read: the note is made all the same, only not in the inbox.
+		console.error('loose-ends:start-note', file.path, error);
+	}
 	return wrote;
 }
 

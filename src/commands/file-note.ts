@@ -148,10 +148,8 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
 		noNoteNotice(context);
 		return;
 	}
-	if (!isUnfinished(readTags(cachedTags(context.app, file)), inboxTag)) {
-		new Notice("This note isn't in the inbox.");
-		return;
-	}
+	// Whether it's in the inbox is read off the file by `finishTag`: the cache can be a moment behind,
+	// right after Add note for one.
 
 	const result = await finishTag(context.app, file, settings);
 	if (result !== 'finished') {
