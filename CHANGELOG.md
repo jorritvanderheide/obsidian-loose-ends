@@ -11,6 +11,11 @@ breaking is in [Compatibility](docs/compatibility.md).
   It's now shown faintly while nothing is written under the title, and hidden
   after, like the prompts under other headings.
 
+- **Add note shows the name the note will really get.** The line under the
+  name follows the template you highlight, so with a template that adds the
+  date it shows the name with the date. It also says straight away when a
+  note with that name already exists.
+
 ## 2.3.0
 
 - **An inbox for unfinished notes.** Set the new **Inbox tag**, and every

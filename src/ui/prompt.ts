@@ -3,11 +3,12 @@
 // The field is the name and the list under it is the templates, so a note is
 // one line of typing and Enter. The name is checked on every keystroke, and
 // the line between the two says where the note will go or what is wrong with
-// the name. A pick waits until the name can be used, rather than letting the
+// the name: the name the highlighted template gives it, which may add the
+// date. A pick waits until the name can be used, rather than letting the
 // create fail and handing back a prompt with the typed name gone.
 
 import { SuggestModal, type App } from 'obsidian';
-import { notePath, pickProblem, titleMessage, titleProblem, type TitleProblem } from '../core/note';
+import { notePath, pickProblem, titleMessage, type TitleProblem } from '../core/note';
 import { answerOnClose, renderChoice, type Choice } from './choose';
 
 export interface NewNote<T> {
@@ -17,6 +18,8 @@ export interface NewNote<T> {
 
 class NotePrompt<T> extends SuggestModal<Choice<T>> {
 	private readonly statusEl: HTMLElement;
+	/** Watches which template is highlighted, which the arrow keys and the mouse move without typing. */
+	private readonly highlight: MutationObserver;
 
 	constructor(
 		app: App,
@@ -35,6 +38,19 @@ class NotePrompt<T> extends SuggestModal<Choice<T>> {
 		]);
 		this.statusEl = createDiv({ cls: 'loose-ends-status' });
 		this.resultContainerEl.before(this.statusEl);
+		this.highlight = new MutationObserver(() => this.showStatus(this.inputEl.value));
+		this.highlight.observe(this.resultContainerEl, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+	}
+
+	/**
+	 * The template highlighted in the list, which Enter would take: the first
+	 * one until the list is drawn. Read off the list, whose rows are the
+	 * choices in order, because Obsidian keeps the selection to itself.
+	 */
+	private highlighted(): Choice<T> | undefined {
+		const rows = Array.from(this.resultContainerEl.querySelectorAll('.suggestion-item'));
+		const index = rows.findIndex((row) => row.hasClass('is-selected'));
+		return this.choices[Math.max(index, 0)];
 	}
 
 	getSuggestions(query: string): Choice<T>[] {
@@ -56,10 +72,12 @@ class NotePrompt<T> extends SuggestModal<Choice<T>> {
 	}
 
 	private showStatus(query: string): void {
-		const found = titleProblem(query, this.folder, this.exists);
+		const choice = this.highlighted();
+		const name = choice === undefined ? query : this.nameFor(query, choice.value);
+		const found = pickProblem(query, name, this.folder, this.exists);
 		// Nothing typed yet is not yet a mistake, so it prompts without scolding.
 		if (found === 'empty') this.statusEl.setText('Type a name for the note.');
-		else if (found === null) this.statusEl.setText(notePath(this.folder, query));
+		else if (found === null) this.statusEl.setText(notePath(this.folder, name));
 		else this.statusEl.setText(titleMessage(found));
 		this.statusEl.toggleClass('mod-problem', found !== null && found !== 'empty');
 	}
@@ -89,6 +107,7 @@ class NotePrompt<T> extends SuggestModal<Choice<T>> {
 	}
 
 	onClose(): void {
+		this.highlight.disconnect();
 		answerOnClose(this.done);
 	}
 }
