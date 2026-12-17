@@ -159,10 +159,11 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 
 	// Shut by default: what is done asks nothing of you, and open it would take
 	// rows from the notes that do.
-	// With an inbox, a note is done once it's finished and filed, whichever came last.
-	const verb = inboxTag === '' ? 'Filed' : 'Done';
+	// With an inbox, a note is listed once it's finished and filed, whichever
+	// came last. The list is called Recently filed either way: one name, beside
+	// Unfiled, and what it takes to get there is in the hint.
 	const recent = folder(tree, {
-		label: `Recently ${verb.toLowerCase()}`,
+		label: 'Recently filed',
 		icon: 'archive',
 		hint:
 			inboxTag === ''
@@ -177,7 +178,7 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 		cls: 'loose-ends-recent',
 	});
 	if (recent) {
-		for (const { note, at } of filed) noteRow(recent, context, note, filedLabel(at, Date.now(), verb));
+		for (const { note, at } of filed) noteRow(recent, context, note, filedLabel(at, Date.now()));
 	}
 
 	highlight(root, app);

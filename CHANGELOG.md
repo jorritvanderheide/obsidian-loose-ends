@@ -24,6 +24,10 @@ breaking is in [Compatibility](docs/compatibility.md).
 - **Put back in inbox.** A finished note has this in its right-click menu. It
   puts your inbox tag on the note again, for a note you finished too soon.
 
+- **Recently done is called Recently filed again.** With an inbox tag the
+  list was headed Recently done. It's Recently filed either way now, and
+  still lists a note once you've finished and filed it.
+
 - **Unfiled has one icon.** The Unfiled list in the inbox block, and **File
   note** on a row, in a note's menu and in the title bar, all show the
   archive with a cross. Recently filed keeps the plain archive.

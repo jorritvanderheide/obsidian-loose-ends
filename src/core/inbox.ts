@@ -161,12 +161,12 @@ const AGO = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
  * In English, like the rest of the block. Nothing under Recently filed is
  * older than `RECENT_FOR`, so days are the largest unit it needs.
  */
-export function filedLabel(at: number, now: number, verb = 'Filed'): string {
+export function filedLabel(at: number, now: number): string {
 	const ago = Math.max(0, now - at);
-	if (ago < MINUTE) return `${verb} just now`;
-	if (ago < HOUR) return `${verb} ${AGO.format(-Math.floor(ago / MINUTE), 'minute')}`;
-	if (ago < DAY) return `${verb} ${AGO.format(-Math.floor(ago / HOUR), 'hour')}`;
-	return `${verb} ${AGO.format(-Math.floor(ago / DAY), 'day')}`;
+	if (ago < MINUTE) return 'Filed just now';
+	if (ago < HOUR) return `Filed ${AGO.format(-Math.floor(ago / MINUTE), 'minute')}`;
+	if (ago < DAY) return `Filed ${AGO.format(-Math.floor(ago / HOUR), 'hour')}`;
+	return `Filed ${AGO.format(-Math.floor(ago / DAY), 'day')}`;
 }
 
 /**

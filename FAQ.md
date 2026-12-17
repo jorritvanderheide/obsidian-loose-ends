@@ -161,7 +161,7 @@ newest first. Hover over a row to see what it's missing.
 
 ### Recently filed is empty on my other device
 
-That's expected, and the same goes for Recently done. No tag says when a note
+That's expected. No tag says when a note
 was filed or finished, so Loose Ends keeps that date on the device where you
 did it. It doesn't sync, and neither does the
 order of your recent picks. Your answers are tags, though, so those sync like
@@ -171,9 +171,8 @@ everything else.
 
 Recently filed lists the notes you file with File note or a Set command. A tag
 you type into a note's properties files it just the same, and the unfiled tag
-comes off, but Loose Ends doesn't log it. With an inbox tag the list is
-Recently done, and **Finish note** logs too, so a note you tagged by hand shows
-up there once you finish it. Changes that arrive from a sync or a
+comes off, but Loose Ends doesn't log it. With an inbox tag, **Finish note**
+logs too, so a note you tagged by hand shows up there once you finish it. Changes that arrive from a sync or a
 git pull aren't logged either, because you didn't file those notes here.
 
 ### A note counts as filed after I changed the axes, but it isn't under Recently filed

@@ -167,8 +167,8 @@ If you want to work on the plugin:
   block lists notes by their next step: first your inbox, then the finished
   notes still missing an answer, so a note moves down as you work on it.
 - **Recently filed** - The notes you filed with File note or a Set command in
-  the last seven days, on this device. With an inbox tag it's **Recently
-  done**: the notes you both finished and filed, whichever came last.
+  the last seven days, on this device. With an inbox tag, a note is listed
+  once you've both finished and filed it, whichever came last.
 
 ### 5.4 Staying honest
 
@@ -449,7 +449,7 @@ say why instead of writing.
 - **Settings:** Its own `data.json` in the plugin folder.
 - **Recent picks:** The order you last picked templates in, and the answers for
   each axis, so your usual choice comes first.
-- **Filing dates:** When each note was filed, or finished, for **Recently filed** (**Recently done** with an inbox tag).
+- **Filing dates:** When each note was filed, or finished, for **Recently filed**.
 
 Recent picks and filing dates are kept in Obsidian's local storage for this
 vault, on this device. They don't sync to your other devices.
