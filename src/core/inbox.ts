@@ -1,5 +1,7 @@
-// What the inbox block lists: the notes in the inbox (unfinished), the notes
-// still owing an answer (unfiled), and the ones done lately.
+// What the inbox block lists, by the next step each note owes: the notes still
+// owing an answer (unfiled), then the filed notes not yet finished (the inbox),
+// then the ones done lately. Filing comes first, because it's one quick
+// question and a finished note is always filed; finishing can wait.
 //
 // Filed is read off the tags here as everywhere else. The one thing kept is
 // when a note was filed, because no tag says that, and it only ever decides
@@ -61,33 +63,29 @@ function newestFirst(a: { note: InboxNote }, b: { note: InboxNote }): number {
 }
 
 /**
- * The notes in the inbox, newest first, with the answers each still owes,
- * which Finish note asks for first. Empty with no inbox tag.
+ * The notes whose next step is finishing: in the inbox and filed, newest
+ * first. A note in the inbox that still owes an answer is listed as unfiled
+ * until it's filed. Empty with no inbox tag.
  */
-export function unfinishedNotes(
-	notes: readonly InboxNote[],
-	axes: readonly Axis[],
-	inboxTag: string,
-): { note: InboxNote; missing: Axis[] }[] {
+export function unfinishedNotes(notes: readonly InboxNote[], axes: readonly Axis[], inboxTag: string): InboxNote[] {
 	return notes
-		.filter((note) => isUnfinished(note.tags, inboxTag))
-		.map((note) => ({ note, missing: missingAxes(axes, note.tags) }))
-		.sort(newestFirst);
+		.filter((note) => isUnfinished(note.tags, inboxTag) && isFiled(axes, note.tags))
+		.map((note) => ({ note }))
+		.sort(newestFirst)
+		.map(({ note }) => note);
 }
 
 /**
- * The notes still owing an answer, newest first, with what each one owes.
- * Without the ones in the inbox, which are listed there with what they owe,
- * so no note is listed twice.
+ * The notes still owing an answer, newest first, with what each one owes, and
+ * whether it waits in the inbox as well, where it goes once it's filed.
  */
 export function unfiledNotes(
 	notes: readonly InboxNote[],
 	axes: readonly Axis[],
 	inboxTag = '',
-): { note: InboxNote; missing: Axis[] }[] {
+): { note: InboxNote; missing: Axis[]; unfinished: boolean }[] {
 	return notes
-		.filter((note) => !isUnfinished(note.tags, inboxTag))
-		.map((note) => ({ note, missing: missingAxes(axes, note.tags) }))
+		.map((note) => ({ note, missing: missingAxes(axes, note.tags), unfinished: isUnfinished(note.tags, inboxTag) }))
 		.filter((entry) => entry.missing.length > 0)
 		.sort(newestFirst);
 }
@@ -118,9 +116,13 @@ export function recentlyFiled(
 	return out.sort((a, b) => b.at - a.at);
 }
 
-/** What a note in the inbox still needs, for its tooltip: its missing answers first. */
-export function unfinishedLabel(missing: readonly Axis[]): string {
-	return missing.length === 0 ? 'Finish it once you are done with it' : `${owedLabel(missing)}, then finish it`;
+/**
+ * What a note still needs, for its tooltip: its missing answers, and whether
+ * it waits in the inbox after that.
+ */
+export function nextLabel(missing: readonly Axis[], unfinished: boolean): string {
+	if (missing.length === 0) return unfinished ? 'Finish it once you are done with it' : 'Nothing left to do';
+	return unfinished ? `${owedLabel(missing)}. It stays in your inbox until you finish it` : owedLabel(missing);
 }
 
 /** What an unfiled note still owes, for its tooltip. */

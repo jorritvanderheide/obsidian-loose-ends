@@ -112,8 +112,10 @@ export function filedBy(axes: readonly Axis[], before: readonly string[], after:
  * Said for the answers, whether or not an unfiled tag came off. It used to
  * wait for the tag, so a vault without one was never told a note was filed.
  */
-export function filedNotice(axes: readonly Axis[], tags: readonly string[]): string | null {
-	return isFiled(axes, tags) ? 'Filed.' : null;
+export function filedNotice(axes: readonly Axis[], tags: readonly string[], unfinished = false): string | null {
+	if (!isFiled(axes, tags)) return null;
+	// The next step, so finishing it isn't a surprise.
+	return unfinished ? 'Filed. It stays in your inbox until you finish it.' : 'Filed.';
 }
 
 /**

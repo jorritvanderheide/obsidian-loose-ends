@@ -11,26 +11,29 @@ import { readTags } from '../core/tags';
 import { cachedTags } from '../frontmatter';
 
 /**
- * Finish note while the note is in the inbox, File note while it only owes an
- * answer, and Set for every axis whether or not it does: an answer given in a
- * hurry is the one most likely to want changing.
+ * File note while the note owes an answer, Finish note while it waits in the
+ * inbox, in that order, and Set for every axis whether or not it is answered:
+ * an answer given in a hurry is the one most likely to want changing. A note
+ * owing both gets both: Finish note asks for the answers first, so it is the
+ * one step for "tag it and I'm done".
  */
 export function addFilingItems(menu: Menu, context: Context, file: TFile): void {
 	const axes = activeAxes(context.settings);
 	const tags = readTags(cachedTags(context.app, file));
+	if (!isFiled(axes, tags)) {
+		menu.addItem((item) =>
+			item
+				.setTitle('File note')
+				.setIcon('tag')
+				.onClick(() => void fileNote(context, file)),
+		);
+	}
 	if (isUnfinished(tags, inboxTagOf(context.settings))) {
 		menu.addItem((item) =>
 			item
 				.setTitle('Finish note')
 				.setIcon('check')
 				.onClick(() => void finishNote(context, file)),
-		);
-	} else if (!isFiled(axes, tags)) {
-		menu.addItem((item) =>
-			item
-				.setTitle('File note')
-				.setIcon('tag')
-				.onClick(() => void fileNote(context, file)),
 		);
 	}
 	for (const axis of axes) {

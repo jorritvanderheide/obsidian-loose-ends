@@ -229,6 +229,10 @@ describe('filedBy', () => {
 });
 
 describe('filedNotice', () => {
+	it('says the next step when the note waits in the inbox', () => {
+		expect(filedNotice(axes, ['domain/phd', 'inbox', 'source/ai'], true)).toBe('Filed. It stays in your inbox until you finish it.');
+	});
+
 	// Said for the answer, not for the tag: a vault with no unfiled tag files
 	// notes too, and was never told so.
 	it('says Filed. once nothing is missing, with or without an unfiled tag', () => {

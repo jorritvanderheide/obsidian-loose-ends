@@ -149,8 +149,9 @@ If you want to work on the plugin:
   else Obsidian offers one.
 - **In the title bar** - A note that is still missing something shows a pill
   in its title bar, named after your unfiled tag, or Unfiled if you have none.
-  Click it to file the note. A note in your inbox shows a pill named after
-  your inbox tag instead, and clicking it finishes the note.
+  Click it to file the note. Once it's filed, a note in your inbox shows a pill
+  named after your inbox tag instead, and clicking that finishes the note.
+  Filing comes first, because it's one quick question.
 - **Stop halfway** - Close a question, and the answers you already gave are
   kept.
 
@@ -162,7 +163,9 @@ If you want to work on the plugin:
 - **Unfinished notes** - Set an **Inbox tag**, and every note you add starts
   in your inbox and stays there until you run **Finish note**. That's separate
   from filing: a note can have all its tags and still not be done. The inbox
-  block lists these notes first, in a group of their own.
+  block lists notes by their next step: first the ones still missing an
+  answer, then the filed notes in your inbox, so a note moves down as you
+  work on it.
 - **Recently filed** - The notes you filed with File note or a Set command in
   the last seven days, on this device. With an inbox tag it's **Recently
   finished**, and lists the notes you finished too.
@@ -335,8 +338,9 @@ you already use. You can set your own in Settings → Hotkeys.
 **File note** and **Set** are also on the right-click menu of every note in the
 notes folder: **File note** while the note is still missing something, and
 **Set** always. While a note is missing something, **File note** is also the
-pill in its title bar. A note in your inbox has **Finish note** in its menu
-and its pill instead.
+pill in its title bar. A note in your inbox also has **Finish note** in its
+menu, which asks for any missing answer first, and once it's filed **Finish
+note** is its pill.
 
 <br/>
 

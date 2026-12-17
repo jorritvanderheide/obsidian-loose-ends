@@ -11,9 +11,11 @@ breaking is in [Compatibility](docs/compatibility.md).
   note** command, from the palette, the note's right-click menu, its title bar
   pill or a row in the inbox block. Finish note first asks for any answer
   still missing. Being unfiled stays separate: it still means an axis has no
-  answer, worked out from the tags as before. The inbox block lists the
-  unfinished notes first, in a group of their own. The setting is empty by
-  default, so nothing changes until you set it.
+  answer, worked out from the tags as before. The inbox block and the title
+  bar pill go by each note's next step: filing first, then finishing, so a
+  note moves down the block as you work on it. Filing a note that's still in
+  your inbox says so. The setting is empty by default, so nothing changes
+  until you set it.
 
 ## 2.2.0
 

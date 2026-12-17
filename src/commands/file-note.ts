@@ -103,7 +103,7 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 		return;
 	}
 	const tags = await askMissing(context, file);
-	const notice = filedNotice(axes, tags);
+	const notice = filedNotice(axes, tags, isUnfinished(tags, inboxTagOf(context.settings)));
 	if (notice !== null) new Notice(notice);
 }
 

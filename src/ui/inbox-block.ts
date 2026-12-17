@@ -11,11 +11,10 @@ import type { Context } from '../context';
 import {
 	filedLabel,
 	inboxLabel,
-	owedLabel,
 	recentlyFiled,
 	rowsShown,
 	unfiledNotes,
-	unfinishedLabel,
+	nextLabel,
 	unfinishedNotes,
 	type InboxNote,
 } from '../core/inbox';
@@ -104,11 +103,11 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 	const filed = recentlyFiled(notes, axes, loadFilings(app), Date.now(), inboxTag);
 
 	/** One list of notes, always open: it is what the block is for, and a fold would only hide it. */
-	const list = (
+	const list = <T extends { note: InboxNote }>(
 		key: string,
-		entries: { note: InboxNote; missing: (typeof axes)[number][] }[],
+		entries: T[],
 		section: { label: string; icon: string; hint: string },
-		row: (entry: { note: InboxNote; missing: (typeof axes)[number][] }) => { tooltip: string; icon: string; action: string; run: (file: TFile) => void },
+		row: (entry: T) => { tooltip: string; icon: string; action: string; run: (file: TFile) => void },
 	) => {
 		const el = folder(tree, { ...section, count: entries.length, open: true });
 		if (!el) return;
@@ -128,23 +127,33 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 		}
 	};
 
-	// The inbox first, when there is one: what you haven't finished. Then
-	// what only lacks an answer, which a note in the inbox is never listed
-	// under as well.
-	if (inboxTag !== '') {
-		list('inbox', unfinished, { label: inboxLabel(inboxTag), icon: 'inbox', hint: "Notes you haven't finished yet." }, ({ missing }) => ({
-			tooltip: unfinishedLabel(missing),
-			icon: 'check',
-			action: 'Finish note',
-			run: (file) => void finishNote(context, file),
-		}));
-	}
+	// By next step, so a note moves down the block as you work on it: first
+	// what still owes an answer, a capture in the inbox included, then the
+	// filed notes you haven't finished.
 	if (axes.length > 0) {
 		list(
 			'unfiled',
 			unfiled,
 			{ label: inboxLabel(settings.unfiledTag), icon: inboxTag === '' ? 'inbox' : 'tag', hint: 'Notes still missing an answer.' },
-			({ missing }) => ({ tooltip: owedLabel(missing), icon: 'tag', action: 'File note', run: (file) => void fileNote(context, file) }),
+			({ missing, unfinished }) => ({
+				tooltip: nextLabel(missing, unfinished),
+				icon: 'tag',
+				action: 'File note',
+				run: (file) => void fileNote(context, file),
+			}),
+		);
+	}
+	if (inboxTag !== '') {
+		list(
+			'inbox',
+			unfinished.map((note) => ({ note })),
+			{ label: inboxLabel(inboxTag), icon: 'inbox', hint: "Filed notes you haven't finished yet." },
+			() => ({
+				tooltip: nextLabel([], true),
+				icon: 'check',
+				action: 'Finish note',
+				run: (file) => void finishNote(context, file),
+			}),
 		);
 	}
 
