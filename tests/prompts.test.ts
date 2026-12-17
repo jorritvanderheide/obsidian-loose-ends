@@ -187,6 +187,21 @@ describe('ghostsFor', () => {
 		expect(ghostsFor(['# Wat dan ook', '', ''].join('\n'), [titleOnly])).toEqual([]);
 	});
 
+	it('counts a deeper heading of the note itself as written in the section above it', () => {
+		const note = ['# X', '', 'Waarom.', '', '## Notities', '', '### Een stap', '', '- [[a]]: b', ''].join('\n');
+		expect(ghostsFor(note, templates)).toEqual([]);
+	});
+
+	it('still ends the title section at the next heading of the template, whatever its level', () => {
+		const note = ['# X', '', '', '', '## Notities', '', '### Een stap', ''].join('\n');
+		expect(ghostsFor(note, templates)).toEqual([{ line: 2, text: 'Waarom deze notities bij elkaar horen, in één alinea.' }]);
+	});
+
+	it('ends a section at a heading of its own level, even one the template has not got', () => {
+		const note = ['# X', '', 'Waarom.', '', '## Notities', '', '## Eigen kopje', '', 'Tekst.', ''].join('\n');
+		expect(ghostsFor(note, templates)).toEqual([{ line: 5, text: 'Eén regel per link. - [[notitie]] wat deze bijdraagt' }]);
+	});
+
 	it('draws nothing where a heading has no empty line under it', () => {
 		expect(ghostsFor(['# X', '## Notities'].join('\n'), templates)).toEqual([]);
 	});

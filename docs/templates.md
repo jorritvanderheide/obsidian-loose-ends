@@ -79,7 +79,11 @@ the same line, or an empty comment, isn't a prompt.
   be drawn on. Other comments are kept.
 - The editor extension in `ui/ghost.ts` draws each prompt on the empty line
   under its heading, as long as nothing is written under that heading yet
-  (`emptyLineUnder`).
+  (`emptyLineUnder`). A section ends at the next heading of its own level or
+  higher, or at the next heading the template has (`ghostsFor`). A deeper
+  heading of the note's own, like a `###` step under `## Notes`, counts as
+  written. In a template every heading is the template's, so `withoutPrompts`
+  ends a section at any heading.
 - Headings inside frontmatter or fenced code aren't headings (`headingsIn`).
 
 Prompts were once copied into notes. They went stale when a template was

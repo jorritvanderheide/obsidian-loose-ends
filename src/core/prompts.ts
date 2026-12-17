@@ -122,10 +122,18 @@ export function readPrompts(template: string): TemplatePrompts {
 	return { title, sections };
 }
 
-/** Whether nothing but blank lines comes after line `at` before the next heading or the end. */
-function onlyBlanksAfter(lines: readonly string[], at: number): boolean {
+/** Whether a heading, by its level and text, ends the section above it. */
+type EndsSection = (level: number, text: string) => boolean;
+
+/**
+ * Whether nothing but blank lines comes after line `at` before the end of its
+ * section or of the text. Any heading ends the section unless `ends` says
+ * otherwise; a heading that doesn't end it is something written in it.
+ */
+function onlyBlanksAfter(lines: readonly string[], at: number, ends: EndsSection = () => true): boolean {
 	for (const line of lines.slice(at + 1)) {
-		if (HEADING.test(line)) return true;
+		const heading = HEADING.exec(line);
+		if (heading && ends((heading[1] ?? '').length, (heading[2] ?? '').trim())) return true;
 		if (line.trim() !== '') return false;
 	}
 	return true;
@@ -168,10 +176,11 @@ export function withoutPrompts(template: string): string {
  * cursor, and directly under the heading when that is all the room there is.
  * Nothing once anything is written under it, because a question over its own
  * answer is what took the prompts out of the notes. Paper Trail's
- * `questionLine`, for any heading.
+ * `questionLine`, for any heading. `ends` says which headings close the
+ * section; the rest count as written in it.
  */
-function emptyLineUnder(lines: readonly string[], at: number): number | null {
-	if (!onlyBlanksAfter(lines, at)) return null;
+function emptyLineUnder(lines: readonly string[], at: number, ends: EndsSection): number | null {
+	if (!onlyBlanksAfter(lines, at, ends)) return null;
 	const blank = (n: number) => n < lines.length && lines[n]?.trim() === '';
 	if (blank(at + 1) && blank(at + 2)) return at + 2;
 	return blank(at + 1) ? at + 1 : null;
@@ -203,6 +212,12 @@ function templateOf(headings: readonly Heading[], templates: readonly TemplatePr
  * The prompts of the template the note was made from, each on the empty line
  * under its heading. The title heading is found by its level, since its text is
  * the note's own name.
+ *
+ * A section ends at the next heading of its own level or higher, or at the
+ * next heading the template has. A deeper heading of the note's own, like a
+ * `###` step under `## Notes`, is something written in the section, so its
+ * prompt is no longer drawn. In a template every heading is the template's,
+ * which is why `withoutPrompts` ends a section at any heading.
  */
 export function ghostsFor(note: string, templates: readonly TemplatePrompts[]): Ghost[] {
 	const lines = note.split('\n');
@@ -219,10 +234,12 @@ export function ghostsFor(note: string, templates: readonly TemplatePrompts[]): 
 		asks.push({ heading: headings.find((heading) => heading.level === level), prompt: template.title.prompt });
 	}
 
+	const own = new Set(template.sections.map((section) => section.text.toLowerCase()));
 	const ghosts = new Map<number, string>();
 	for (const { heading, prompt } of asks) {
 		if (heading === undefined || prompt === null) continue;
-		const line = emptyLineUnder(lines, heading.line);
+		const ends: EndsSection = (level, text) => level <= heading.level || own.has(text.toLowerCase());
+		const line = emptyLineUnder(lines, heading.line, ends);
 		if (line !== null && !ghosts.has(line)) ghosts.set(line, prompt);
 	}
 	return [...ghosts].map(([line, text]) => ({ line, text })).sort((a, b) => a.line - b.line);

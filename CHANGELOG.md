@@ -3,6 +3,14 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **A subheading counts as writing under a heading.** When the first thing
+  under a template heading was a heading of your own, like a `###` step under
+  `## Notes`, the prompt was still shown above it. Now it disappears, as it
+  does when you write text there. A heading at the same level, or one from the
+  template, still ends the section.
+
 ## 2.1.0
 
 - **File a note from its title bar.** A note that is still missing an answer
