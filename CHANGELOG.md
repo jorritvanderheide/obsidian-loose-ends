@@ -5,6 +5,12 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **Write prompts into notes.** A new setting, off by default. When it's on,
+  Add note keeps each prompt in the new note as the HTML comment it is in the
+  template, so you can read and edit it in source mode. Live preview still
+  shows it faintly while the section is empty, and hides it once you've
+  written there.
+
 - **A subheading counts as writing under a heading.** When the first thing
   under a template heading was a heading of your own, like a `###` step under
   `## Notes`, the prompt was still shown above it. Now it disappears, as it

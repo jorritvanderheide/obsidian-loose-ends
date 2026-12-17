@@ -20,6 +20,12 @@
 	pointer-events: none;
 }
 
+/* A prompt written into the note, drawn over its comment in live preview. A
+ * line of its own, indented like the editor's lines. */
+.loose-ends-prompt-written {
+	padding-inline: var(--size-4-1);
+}
+
 /*
  * The inbox block. It is a nav tree in markup, the way Paper Trail's reading
  * list is, so the theme styles both alike and nothing here sets a font size.

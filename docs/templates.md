@@ -85,6 +85,14 @@ the same line, or an empty comment, isn't a prompt.
   written. In a template every heading is the template's, so `withoutPrompts`
   ends a section at any heading.
 - Headings inside frontmatter or fenced code aren't headings (`headingsIn`).
+- With **Write prompts into notes** on, Add note skips `withoutPrompts` and the
+  comments stay in the note. `noteComments` finds them again: the comment right
+  under each heading the template has a prompt for, and whether anything
+  besides it is written in its section. The `writtenPrompts` state field in
+  `ui/ghost.ts` draws such a comment as the prompt in live preview while its
+  section is empty, and hides it, with the blank line under it, once something
+  is written. It is a state field because hiding whole lines can't be done
+  from a view plugin. Source mode shows the comments as text.
 
 Prompts were once copied into notes. They went stale when a template was
 reworded, and stayed under the answer once it was written. Drawn, they are in

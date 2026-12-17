@@ -10,7 +10,7 @@ import { announceInboxChange, filingDeleted, filingRenamed } from './inbox';
 import { retiredTag } from './core/filing';
 import { syncMirror, sweepMirror } from './mirror';
 import { templatePrompts } from './templates';
-import { ghosts, redrawGhosts } from './ui/ghost';
+import { ghosts, redrawGhosts, writtenPrompts, type GhostSource } from './ui/ghost';
 import { INBOX_BLOCK, InboxBlock } from './ui/inbox-block';
 import { addFilingItems } from './ui/note-menu';
 import { LooseEndsSettingTab } from './ui/settings-tab';
@@ -101,12 +101,12 @@ export default class LooseEndsPlugin extends Plugin {
 		this.registerEvent(this.app.workspace.on('layout-change', () => this.decorate()));
 		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.decorate()));
 
-		this.registerEditorExtension(
-			ghosts({
-				inScope: (path) => inScope(path, this.settings),
-				prompts: () => this.prompts,
-			}),
-		);
+		const prompts: GhostSource = {
+			inScope: (path) => inScope(path, this.settings),
+			prompts: () => this.prompts,
+			writtenIntoNotes: () => this.settings.promptsInNotes,
+		};
+		this.registerEditorExtension([ghosts(prompts), writtenPrompts(prompts)]);
 
 		// The cache is not ready during onload, so the first sweep waits for it.
 		// So do the template listeners: the vault reports a create for every file
@@ -254,6 +254,7 @@ export default class LooseEndsPlugin extends Plugin {
 	async saveSettings(): Promise<void> {
 		await this.saveData(this.settings);
 		await this.settingsChanged();
+		redrawGhosts();
 	}
 
 	/**

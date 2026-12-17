@@ -38,6 +38,11 @@ export interface Settings {
 	 * template first, for a vault where one template is the usual answer.
 	 */
 	rememberTemplate: boolean;
+	/**
+	 * Whether Add note keeps a template's prompts in the note it makes, as the
+	 * HTML comments they are. Off leaves them out and only draws them.
+	 */
+	promptsInNotes: boolean;
 	/** The axes a note must answer before it counts as filed. */
 	axes: Axis[];
 	/**
@@ -56,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	notesFolder: '',
 	templateFolder: 'Templates',
 	rememberTemplate: true,
+	promptsInNotes: false,
 	axes: [],
 	unfiledTag: '',
 };
@@ -97,6 +103,7 @@ export function loadSettings(data: unknown): Settings {
 		templateFolder: asString(raw.templateFolder, DEFAULT_SETTINGS.templateFolder),
 		rememberTemplate:
 			typeof raw.rememberTemplate === 'boolean' ? raw.rememberTemplate : DEFAULT_SETTINGS.rememberTemplate,
+		promptsInNotes: typeof raw.promptsInNotes === 'boolean' ? raw.promptsInNotes : DEFAULT_SETTINGS.promptsInNotes,
 		axes: readAxes(raw.axes),
 		unfiledTag: bareTag(asString(raw.unfiledTag, DEFAULT_SETTINGS.unfiledTag)),
 	};

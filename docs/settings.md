@@ -10,6 +10,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `notesFolder` | `''` | Where notes are made, and the scope. Empty is the whole vault. |
 | `templateFolder` | `'Templates'` | Where templates are read from. |
 | `rememberTemplate` | `true` | Offer the last picked template first. |
+| `promptsInNotes` | `false` | Add note keeps the template's prompts in the note, as comments. |
 | `axes` | `[]` | `{ namespace, values }` for each axis. |
 | `unfiledTag` | `''` | The mirror tag. Empty writes none. |
 
@@ -63,3 +64,6 @@ Settings are addresses, not opinions: a folder, a tag, the values an axis takes.
 A preference is allowed when it only changes how a picker offers things, never
 what is written or when a note counts as filed, and its default is how the
 plugin behaved without it. **Remember the last template** is the one example.
+**Write prompts into notes** is the one exception to "never what is written":
+it writes the template's own comments as they are, and off is how the plugin
+behaved without it.

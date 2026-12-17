@@ -280,6 +280,12 @@ faintly on the empty line under the heading, until you write something there.
 Because it only lives in the template, rewording it rewords it in every note,
 and nothing stays behind under what you wrote.
 
+If you'd like to read or edit the prompt in source mode, turn on **Write
+prompts into notes**. Add note then keeps the comment in the note. Live
+preview still shows it faintly while the section is empty, and hides it once
+you've written there. Rewording the template then doesn't change the prompts
+already in your notes.
+
 Loose Ends tells which template a note came from by its headings. If a template
 has no heading besides its title, there's nothing to tell it by, and its prompts
 won't show.
@@ -317,6 +323,7 @@ pill in its title bar.
 | **Notes folder** | Whole vault | Where **Add note** makes new notes, and the only folder where Loose Ends adds tags. See [The notes folder](#64-the-notes-folder). |
 | **Template folder** | `Templates` | The templates **Add note** offers. See [Templates](#7-templates). |
 | **Remember the last template** | On | Put the template you picked last at the top of the list. When this is off, `Default` comes first and the rest follow by name. Turn it off if one template is nearly always the right one. |
+| **Write prompts into notes** | Off | Add note keeps each prompt in the new note as the HTML comment it is in the template, so you can read and edit it in source mode. Live preview still shows it faintly while the section is empty, and hides it once you've written there. Rewording a template doesn't change the prompts already in your notes. |
 | **Unfiled tag** | Empty | Loose Ends adds this tag to a note that's still missing an answer, and takes it off once every answer is in. In Tag Along, or another plugin that shows your tags as folders, it becomes a folder of every note still waiting. The inbox block names its first group after it too. Leave it empty if you don't want the tag. |
 | **Axes** | None | The questions a note has to answer before it counts as filed. Each axis is a top-level tag, like `domain`, with the values it accepts, like `work` and `personal`. Only those exact values count as answers. A tag like `domain/work/project-x` doesn't, unless you add `work/project-x` to the list. The pickers offer your most recent answers first, then the rest in the order you listed them. |
 
@@ -361,7 +368,9 @@ doesn't send anything anywhere.
 
 - **Notes:** The `tags` property of the notes in your notes folder, which it
   gets from Obsidian's own index of your notes, and the headings of the note
-  you're editing, to show its prompts.
+  you're editing, to show its prompts. With **Write prompts into notes** on,
+  also the comments under those headings and whether anything is written below
+  them.
 - **Templates:** The Markdown files in your template folder, for **Add note**
   and the prompts.
 
@@ -376,7 +385,8 @@ these:
   when it isn't. After you change **Unfiled tag**, the old one is taken off
   every note in your notes folder when you close the settings, also where you
   typed it yourself.
-- **New notes:** **Add note** makes the note you ask for.
+- **New notes:** **Add note** makes the note you ask for. With **Write prompts
+  into notes** on, the template's prompts stay in it as HTML comments.
 
 When it adds a tag, it keeps the `tags` list sorted, the way the Linter plugin
 does. That way, if you use Linter, it has nothing to reorder the next time you

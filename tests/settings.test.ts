@@ -138,6 +138,9 @@ describe('loadSettings', () => {
 		expect(loadSettings({}).rememberTemplate).toBe(true);
 		expect(loadSettings({ rememberTemplate: 'no' }).rememberTemplate).toBe(true);
 		expect(loadSettings({ rememberTemplate: false }).rememberTemplate).toBe(false);
+		expect(loadSettings({}).promptsInNotes).toBe(false);
+		expect(loadSettings({ promptsInNotes: 'yes' }).promptsInNotes).toBe(false);
+		expect(loadSettings({ promptsInNotes: true }).promptsInNotes).toBe(true);
 	});
 });
 
@@ -165,6 +168,7 @@ describe('settings saved by released versions', () => {
 				notesFolder: 'Notes',
 				templateFolder: 'Templates',
 				rememberTemplate: true,
+				promptsInNotes: false,
 				axes: [
 					{ namespace: 'domain', values: ['phd', 'vault', 'phd/wp1'] },
 					{ namespace: 'source', values: ['article', 'book'] },
@@ -190,6 +194,7 @@ describe('settings saved by released versions', () => {
 				notesFolder: 'Notes',
 				templateFolder: 'Templates',
 				rememberTemplate: false,
+				promptsInNotes: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal', 'work/project-x'] },
 					{ namespace: 'source', values: ['article', 'book', 'meeting'] },
@@ -217,6 +222,7 @@ describe('settings saved by released versions', () => {
 				notesFolder: 'Notes//Daily',
 				templateFolder: 'Templates',
 				rememberTemplate: true,
+				promptsInNotes: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal'] },
 					{ namespace: 'domain/phd', values: ['wp1', 'wp2'] },

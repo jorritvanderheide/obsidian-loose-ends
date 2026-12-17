@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ghostsFor, readPrompts, titleHeading, withoutPrompts } from '../src/core/prompts';
+import { ghostsFor, noteComments, readPrompts, titleHeading, withoutPrompts } from '../src/core/prompts';
 import { fillTemplate, placeCursor } from '../src/core/template';
 
 const DEFINITION = [
@@ -204,6 +204,43 @@ describe('ghostsFor', () => {
 
 	it('draws nothing where a heading has no empty line under it', () => {
 		expect(ghostsFor(['# X', '## Notities'].join('\n'), templates)).toEqual([]);
+	});
+});
+
+describe('noteComments', () => {
+	const templates = [readPrompts(DEFINITION), readPrompts(MOC), readPrompts(QUESTION)];
+	/** A note as Add note makes it with Write prompts into notes on: the template, comments kept. */
+	const kept = (template: string, title: string) => placeCursor(fillTemplate(template, title, '2026-09-30')).text;
+
+	it('finds each prompt a new note has kept, every section still empty', () => {
+		const found = noteComments(kept(MOC, 'Onderzoeksvragen'), templates);
+		expect(found.map(({ text, written }) => ({ text, written }))).toEqual([
+			{ text: 'Waarom deze notities bij elkaar horen, in één alinea.', written: false },
+			{ text: 'Eén regel per link. - [[notitie]] wat deze bijdraagt', written: false },
+		]);
+	});
+
+	it('counts what is written under the comment, never the comment itself', () => {
+		const note = ['# X', '', '<!-- Waarom? -->', '', 'Omdat.', '', '## Notities', '', '<!-- Een regel per link. -->', ''].join('\n');
+		expect(noteComments(note, templates)).toEqual([
+			{ start: 2, end: 2, text: 'Waarom?', written: true, blankAfter: true },
+			{ start: 8, end: 8, text: 'Een regel per link.', written: false, blankAfter: true },
+		]);
+	});
+
+	it('reads a comment over several lines, and words changed in the note', () => {
+		const note = ['# X', '', '## Notities', '<!-- Mijn eigen', '     vraag -->', '- [[a]]'].join('\n');
+		expect(noteComments(note, templates)).toEqual([{ start: 3, end: 4, text: 'Mijn eigen vraag', written: true, blankAfter: false }]);
+	});
+
+	it('leaves a comment alone under a heading the template asks nothing under', () => {
+		const titleless = readPrompts(['# {{title}}', '', '## A', '', '<!-- vraag -->', '', '## B', ''].join('\n'));
+		const note = ['# X', '', '## A', '', '<!-- vraag -->', '', '## B', '', '<!-- mijn eigen -->', ''].join('\n');
+		expect(noteComments(note, [titleless]).map((comment) => comment.text)).toEqual(['vraag']);
+	});
+
+	it('finds nothing in a note no template fits', () => {
+		expect(noteComments(['# X', '', '<!-- iets -->', ''].join('\n'), templates)).toEqual([]);
 	});
 });
 

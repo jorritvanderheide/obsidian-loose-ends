@@ -206,6 +206,61 @@ function templateOf(headings: readonly Heading[], templates: readonly TemplatePr
 	return best;
 }
 
+/** A prompt written into a note as a comment, with what live preview should do with it. */
+export interface NoteComment {
+	/** The comment's first and last line, counted from zero. */
+	start: number;
+	end: number;
+	/** Its words, as the note has them. */
+	text: string;
+	/** Whether anything besides the comment is written in its section. */
+	written: boolean;
+	/** Whether the line under it is blank, so hiding it can take that line along. */
+	blankAfter: boolean;
+}
+
+/**
+ * The prompts a note has as comments of its own, under the headings its
+ * template asks something under.
+ *
+ * With **Write prompts into notes**, Add note keeps them in the note. Source
+ * mode shows them as the text they are; live preview draws one as a prompt
+ * while its section is empty and hides it once something is written there.
+ * The comment itself never counts as written. A comment under a heading the
+ * template asks nothing under is somebody's own, and is left alone.
+ */
+export function noteComments(note: string, templates: readonly TemplatePrompts[]): NoteComment[] {
+	const lines = note.split('\n');
+	const headings = headingsIn(lines);
+	const template = templateOf(headings, templates);
+	if (template === null) return [];
+
+	const own = new Set(template.sections.map((section) => section.text.toLowerCase()));
+	const asked: (Heading | undefined)[] = template.sections
+		.filter((section) => section.prompt !== null)
+		.map((section) => headings.find((heading) => heading.text.toLowerCase() === section.text.toLowerCase()));
+	if (template.title?.prompt != null) {
+		const level = template.title.level;
+		asked.push(headings.find((heading) => heading.level === level));
+	}
+
+	const found = new Map<number, NoteComment>();
+	for (const heading of asked) {
+		if (heading === undefined) continue;
+		const comment = promptUnder(lines, heading.line);
+		if (comment === null || found.has(comment.start)) continue;
+		const ends: EndsSection = (level, text) => level <= heading.level || own.has(text.toLowerCase());
+		found.set(comment.start, {
+			start: comment.start,
+			end: comment.end,
+			text: comment.text,
+			written: !onlyBlanksAfter(lines, comment.end, ends),
+			blankAfter: comment.end + 1 < lines.length && lines[comment.end + 1]?.trim() === '',
+		});
+	}
+	return [...found.values()].sort((a, b) => a.start - b.start);
+}
+
 /**
  * What to draw in a note, and on which lines.
  *

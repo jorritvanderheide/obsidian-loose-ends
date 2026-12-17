@@ -86,7 +86,10 @@ export async function addNote(context: Context): Promise<void> {
 	try {
 		texts = new Map(
 			await Promise.all(
-				files.map(async (file) => [file.path, withoutPrompts(await context.app.vault.cachedRead(file))] as const),
+				files.map(async (file) => {
+					const text = await context.app.vault.cachedRead(file);
+					return [file.path, context.settings.promptsInNotes ? text : withoutPrompts(text)] as const;
+				}),
 			),
 		);
 	} catch (error) {

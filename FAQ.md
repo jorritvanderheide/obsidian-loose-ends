@@ -158,7 +158,9 @@ Loose Ends tells which template a note came from by its headings. Check these:
   text after it on the same line isn't a prompt.
 - **Is something already written under the heading?** The prompt disappears as
   soon as you write there. A heading of your own one level down, like a `###`
-  under a `##` from the template, counts as writing too.
+  under a `##` from the template, counts as writing too. With **Write prompts
+  into notes** on, the comment in the note doesn't count as writing: what you
+  write under it does.
 - **Is the note in your notes folder?** Prompts are only shown there.
 
 ### How do dates in names work?

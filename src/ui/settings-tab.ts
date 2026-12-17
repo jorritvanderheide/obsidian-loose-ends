@@ -50,6 +50,11 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 				control: { type: 'toggle', key: 'rememberTemplate' },
 			},
 			{
+				name: 'Write prompts into notes',
+				desc: "Add note keeps each prompt in the new note as the HTML comment it is in the template, so you can read and edit it in source mode. Live preview still shows it faintly while the section is empty, and hides it once you've written there. Rewording a template doesn't change the prompts already in your notes.",
+				control: { type: 'toggle', key: 'promptsInNotes' },
+			},
+			{
 				name: 'Unfiled tag',
 				desc: "Loose Ends adds this tag to a note that's still missing an answer, and takes it off once every answer is in. In Tag Along, or another plugin that shows your tags as folders, it becomes a folder of every note still waiting. The inbox block names its first group after it too. Leave it empty if you don't want the tag.",
 				control: { type: 'text', key: 'unfiledTag', placeholder: 'inbox' },
@@ -141,6 +146,7 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 		if (key === 'notesFolder') settings.notesFolder = text;
 		else if (key === 'templateFolder') settings.templateFolder = text;
 		else if (key === 'rememberTemplate') settings.rememberTemplate = value === true;
+		else if (key === 'promptsInNotes') settings.promptsInNotes = value === true;
 		else if (key === 'unfiledTag') {
 			this.tagBefore ??= settings.unfiledTag;
 			settings.unfiledTag = bareTag(text);
