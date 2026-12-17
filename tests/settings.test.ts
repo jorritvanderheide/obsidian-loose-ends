@@ -5,6 +5,7 @@ import {
 	DEFAULT_SETTINGS,
 	inboxActive,
 	inboxTagOf,
+	unfiledTagOf,
 	loadSettings,
 	mirrorActive,
 	mirrorKey,
@@ -147,6 +148,11 @@ describe('loadSettings', () => {
 		expect(inboxActive({ inboxTag: 'inbox', unfiledTag: 'inbox' })).toBe(false);
 		expect(inboxTagOf({ inboxTag: 'inbox', unfiledTag: 'inbox' })).toBe('');
 		expect(inboxTagOf({ inboxTag: 'inbox', unfiledTag: '' })).toBe('inbox');
+		// While the two are the same, neither is written: the mirror would take the inbox tag off.
+		expect(unfiledTagOf({ inboxTag: 'inbox', unfiledTag: 'inbox' })).toBe('');
+		expect(mirrorActive({ inboxTag: 'inbox', unfiledTag: 'inbox' })).toBe(false);
+		expect(unfiledTagOf({ inboxTag: 'inbox', unfiledTag: 'unfiled' })).toBe('unfiled');
+		expect(unfiledTagOf({ unfiledTag: 'unfiled' })).toBe('unfiled');
 		expect(loadSettings({ promptsInNotes: 'yes' }).promptsInNotes).toBe(false);
 		expect(loadSettings({ promptsInNotes: true }).promptsInNotes).toBe(true);
 	});

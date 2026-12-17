@@ -126,7 +126,11 @@ export async function addNote(context: Context): Promise<void> {
 		const { text, fromEnd } = placeCursor(note.text);
 		await ensureFolder(context, folder);
 		const file = await context.app.vault.create(notePath(folder, note.name), text);
-		await startNote(context.app, file, context.settings);
+		if (!(await startNote(context.app, file, context.settings))) {
+			new Notice(
+				"Loose Ends didn't put this note in your inbox, because its tags property holds something that isn't a tag, like a nested list. Make every entry in it a plain tag in the template.",
+			);
+		}
 		const leaf = context.app.workspace.getLeaf(false);
 		await leaf.openFile(file);
 		if (fromEnd !== null && leaf.view instanceof MarkdownView) {

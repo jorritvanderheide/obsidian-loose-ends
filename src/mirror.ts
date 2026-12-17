@@ -5,9 +5,9 @@
 
 import { TFile, type App } from 'obsidian';
 import { mirrorUpdate, withMirror } from './core/filing';
-import { finishUpdate, inboxRenameUpdate, startUpdate } from './core/finishing';
+import { finishUpdate, inboxRenameUpdate, isUnfinished, startUpdate } from './core/finishing';
 import { inScope } from './core/scope';
-import { activeAxes, inboxTagOf, mirrorActive, type Settings } from './core/settings';
+import { activeAxes, inboxTagOf, mirrorActive, unfiledTagOf, type Settings } from './core/settings';
 import { canRewriteTags, readTags } from './core/tags';
 import { cachedTags, editFrontmatter } from './frontmatter';
 
@@ -24,11 +24,11 @@ import { cachedTags, editFrontmatter } from './frontmatter';
 export async function syncMirror(app: App, file: TFile, settings: Settings, formerTag = ''): Promise<boolean> {
 	if (!mirrorActive(settings) || !inScope(file.path, settings)) return false;
 	const axes = activeAxes(settings);
-	if (mirrorUpdate(axes, cachedTags(app, file), settings.unfiledTag, formerTag) === null) return false;
+	if (mirrorUpdate(axes, cachedTags(app, file), unfiledTagOf(settings), formerTag) === null) return false;
 
 	let wrote = false;
 	await editFrontmatter(app, file, (frontmatter) => {
-		const next = mirrorUpdate(axes, frontmatter.tags, settings.unfiledTag, formerTag);
+		const next = mirrorUpdate(axes, frontmatter.tags, unfiledTagOf(settings), formerTag);
 		if (next === null) return;
 		if (next.length === 0) delete frontmatter.tags;
 		else frontmatter.tags = next;
@@ -54,34 +54,45 @@ export async function sweepMirror(app: App, settings: Settings, formerTag = ''):
  * one write. Every note Add note makes starts unfinished, whatever its
  * template answered, because only you can say you're done with it.
  */
-export async function startNote(app: App, file: TFile, settings: Settings): Promise<void> {
-	if (!inScope(file.path, settings)) return;
+export async function startNote(app: App, file: TFile, settings: Settings): Promise<boolean> {
+	if (!inScope(file.path, settings)) return true;
 	const inboxTag = inboxTagOf(settings);
-	await editFrontmatter(app, file, (frontmatter) => {
-		if (!canRewriteTags(frontmatter.tags)) return;
-		const mirrored = withMirror(activeAxes(settings), readTags(frontmatter.tags), settings.unfiledTag);
-		const next = startUpdate(mirrored, inboxTag) ?? mirrored;
-		if (next.length === 0) return;
-		frontmatter.tags = next;
-	});
-}
-
-/**
- * Take the inbox tag off a note, for Finish note. True when it came off; false
- * when it wasn't there, or the tags property holds something writing it back
- * would lose.
- */
-export async function finishTag(app: App, file: TFile, settings: Settings): Promise<boolean> {
-	const inboxTag = inboxTagOf(settings);
+	// Without an inbox, exactly what 2.2.0 did: the mirror, only when it is out of line.
+	if (inboxTag === '') {
+		await syncMirror(app, file, settings);
+		return true;
+	}
 	let wrote = false;
 	await editFrontmatter(app, file, (frontmatter) => {
-		const next = finishUpdate(frontmatter.tags, inboxTag);
-		if (next === null) return;
-		if (next.length === 0) delete frontmatter.tags;
-		else frontmatter.tags = next;
+		if (!canRewriteTags(frontmatter.tags)) return;
+		const mirrored = withMirror(activeAxes(settings), readTags(frontmatter.tags), unfiledTagOf(settings));
+		frontmatter.tags = startUpdate(mirrored, inboxTag) ?? mirrored;
 		wrote = true;
 	});
 	return wrote;
+}
+
+/**
+ * Take the inbox tag off a note, for Finish note: `finished` when it came off,
+ * `absent` when it was gone already, say after a second click, and
+ * `unreadable` when the tags property holds something writing it back would
+ * lose. Read off the file, which the cache can be a moment behind.
+ */
+export async function finishTag(app: App, file: TFile, settings: Settings): Promise<'finished' | 'absent' | 'unreadable'> {
+	const inboxTag = inboxTagOf(settings);
+	let result: 'finished' | 'absent' | 'unreadable' = 'absent';
+	await editFrontmatter(app, file, (frontmatter) => {
+		if (!isUnfinished(readTags(frontmatter.tags), inboxTag)) return;
+		const next = finishUpdate(frontmatter.tags, inboxTag);
+		if (next === null) {
+			result = 'unreadable';
+			return;
+		}
+		if (next.length === 0) delete frontmatter.tags;
+		else frontmatter.tags = next;
+		result = 'finished';
+	});
+	return result;
 }
 
 /**

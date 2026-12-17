@@ -8,7 +8,7 @@ import type { Context } from '../context';
 import { answerUpdate, filedBy, filedNotice, missingAxes } from '../core/filing';
 import { finishedNotice } from '../core/inbox';
 import { isUnfinished } from '../core/finishing';
-import { activeAxes, inboxTagOf } from '../core/settings';
+import { activeAxes, inboxTagOf, unfiledTagOf } from '../core/settings';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
 import { canRewriteTags, readTags } from '../core/tags';
 import { cachedTags, editFrontmatter } from '../frontmatter';
@@ -60,7 +60,7 @@ async function answer(context: Context, file: TFile, axis: Axis): Promise<string
 	let filed = false;
 	await editFrontmatter(context.app, file, (frontmatter) => {
 		const axes = activeAxes(settings);
-		const next = answerUpdate(axes, frontmatter.tags, axis.namespace, picked, settings.unfiledTag);
+		const next = answerUpdate(axes, frontmatter.tags, axis.namespace, picked, unfiledTagOf(settings));
 		if (next === null) return;
 		filed = filedBy(axes, readTags(frontmatter.tags), next);
 		frontmatter.tags = next;
@@ -153,8 +153,9 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
 		return;
 	}
 
-	if (!(await finishTag(context.app, file, settings))) {
-		new Notice(UNREADABLE_TAGS);
+	const result = await finishTag(context.app, file, settings);
+	if (result !== 'finished') {
+		new Notice(result === 'absent' ? "This note isn't in the inbox." : UNREADABLE_TAGS);
 		return;
 	}
 	logFiling(context.app, file.path);

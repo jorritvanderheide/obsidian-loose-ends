@@ -240,6 +240,9 @@ export default class LooseEndsPlugin extends Plugin {
 	 */
 	retireTag(before: string): void {
 		this.formerTag = retiredTag(this.formerTag, before, this.settings.unfiledTag);
+		// On these notes it now says they're unfinished, which only you can change. Forgotten here
+		// rather than skipped at the sweep, or a later sweep, after the inbox tag changed, would take it.
+		if (this.formerTag === this.settings.inboxTag) this.formerTag = '';
 		// A sweep earlier in the same visit, from Refresh tags or a removed
 		// axis, already matched the new settings, so the one on close would
 		// be skipped and the old tag would stay.
@@ -252,6 +255,8 @@ export default class LooseEndsPlugin extends Plugin {
 	 * in it. Turning the inbox off takes nothing off.
 	 */
 	async retireInboxTag(before: string): Promise<void> {
+		// An old inbox tag waiting to come off as an old unfiled tag would race the rename.
+		if (this.formerTag === before) this.formerTag = '';
 		const changed = await renameInbox(this.app, this.settings, before);
 		if (changed > 0) new Notice(`Moved ${changed} note${changed === 1 ? '' : 's'} to the new inbox tag.`);
 	}

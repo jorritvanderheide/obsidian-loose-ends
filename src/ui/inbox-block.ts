@@ -158,11 +158,15 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 
 	// Shut by default: what is done asks nothing of you, and open it would take
 	// rows from the notes that do.
-	const verb = inboxTag === '' ? 'Filed' : 'Finished';
+	// With an inbox, a note is done once it's finished and filed, whichever came last.
+	const verb = inboxTag === '' ? 'Filed' : 'Done';
 	const recent = folder(tree, {
 		label: `Recently ${verb.toLowerCase()}`,
 		icon: 'archive',
-		hint: `Notes ${verb.toLowerCase()} in the last 7 days, on this device.`,
+		hint:
+			inboxTag === ''
+				? 'Notes filed in the last 7 days, on this device.'
+				: 'Notes finished and filed in the last 7 days, on this device.',
 		count: filed.length,
 		open: openFiled,
 		toggle: () => {

@@ -137,8 +137,17 @@ export function activeAxes(settings: Settings): Axis[] {
  * note that still has it. Turned off with the last axis, it was left on every
  * note that had it, and nothing took it off again.
  */
-export function mirrorActive(settings: Pick<Settings, 'unfiledTag'>): boolean {
-	return settings.unfiledTag !== '';
+export function mirrorActive(settings: Pick<Settings, 'unfiledTag'> & Partial<Pick<Settings, 'inboxTag'>>): boolean {
+	return unfiledTagOf(settings) !== '';
+}
+
+/**
+ * The unfiled tag in effect: empty while there is none, and while it equals the inbox tag. One tag
+ * can't be both, and while they are the same neither is written, so the mirror never takes the
+ * inbox tag off a note that hasn't been finished, or puts it on one that has.
+ */
+export function unfiledTagOf(settings: Pick<Settings, 'unfiledTag'> & Partial<Pick<Settings, 'inboxTag'>>): string {
+	return settings.unfiledTag !== '' && settings.unfiledTag === settings.inboxTag ? '' : settings.unfiledTag;
 }
 
 /**
@@ -167,7 +176,7 @@ export function inboxTagOf(settings: Pick<Settings, 'unfiledTag' | 'inboxTag'>):
 export function mirrorKey(settings: Settings): string {
 	return JSON.stringify([
 		activeAxes(settings),
-		settings.unfiledTag,
+		unfiledTagOf(settings),
 		cleanFolder(settings.notesFolder),
 		cleanFolder(settings.templateFolder),
 	]);

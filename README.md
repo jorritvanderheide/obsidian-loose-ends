@@ -167,7 +167,7 @@ If you want to work on the plugin:
   notes still missing an answer, so a note moves down as you work on it.
 - **Recently filed** - The notes you filed with File note or a Set command in
   the last seven days, on this device. With an inbox tag it's **Recently
-  finished**, and lists the notes you finished too.
+  done**: the notes you both finished and filed, whichever came last.
 
 ### 5.4 Staying honest
 
@@ -351,8 +351,8 @@ pill until it's finished.
 | **Template folder** | `Templates` | The templates **Add note** offers. See [Templates](#7-templates). |
 | **Remember the last template** | On | Put the template you picked last at the top of the list. When this is off, `Default` comes first and the rest follow by name. Turn it off if one template is nearly always the right one. |
 | **Write prompts into notes** | Off | Add note keeps each prompt in the new note as the HTML comment it is in the template, so you can read and edit it in source mode. Live preview still shows it faintly while the section is empty, and hides it once you've written there. Rewording a template doesn't change the prompts already in your notes. |
-| **Unfiled tag** | Empty | Loose Ends adds this tag to a note that's still missing an answer, and takes it off once every answer is in. In Tag Along, or another plugin that shows your tags as folders, it becomes a folder of every note still waiting. The inbox block names its first group after it too. Leave it empty if you don't want the tag. |
-| **Inbox tag** | Empty | Add note puts this tag on every note it makes, and Finish note takes it off once you're done with the note. Until then the note is in your inbox: the inbox block lists it, and in Tag Along it's in a folder of unfinished notes. It has to differ from the unfiled tag. Leave it empty if you don't want an inbox. |
+| **Unfiled tag** | Empty | Loose Ends adds this tag to a note that's still missing an answer, and takes it off once every answer is in. In Tag Along, or another plugin that shows your tags as folders, it becomes a folder of every note still waiting. The inbox block names its unfiled group after it too. Leave it empty if you don't want the tag. |
+| **Inbox tag** | Empty | Add note puts this tag on every note it makes, and Finish note takes it off once you're done with the note. Until then the note is in your inbox: the inbox block lists it, and in Tag Along it's in a folder of unfinished notes. It has to differ from the unfiled tag: while the two are the same, Loose Ends writes neither. Leave it empty if you don't want an inbox. |
 | **Axes** | None | The questions a note has to answer before it counts as filed. Each axis is a top-level tag, like `domain`, with the values it accepts, like `work` and `personal`. Only those exact values count as answers. A tag like `domain/work/project-x` doesn't, unless you add `work/project-x` to the list. The pickers offer your most recent answers first, then the rest in the order you listed them. |
 
 **Refresh tags** is at the bottom of the settings too.
@@ -412,7 +412,8 @@ these:
 - **The unfiled tag:** Added when a note is missing an answer, and taken off
   when it isn't. After you change **Unfiled tag**, the old one is taken off
   every note in your notes folder when you close the settings, also where you
-  typed it yourself.
+  typed it yourself. If the old one is your inbox tag now, it stays: on those
+  notes it says they are unfinished.
 - **The inbox tag:** With **Inbox tag** set, put on every note **Add note**
   makes, and taken off by **Finish note**. After you rename it, every note
   with the old one gets the new one when you close the settings.
@@ -441,7 +442,7 @@ is. The unfiled tag and the inbox tag aren't added or taken off there, and
 - **Settings:** Its own `data.json` in the plugin folder.
 - **Recent picks:** The order you last picked templates in, and the answers for
   each axis, so your usual choice comes first.
-- **Filing dates:** When each note was filed, for **Recently filed**.
+- **Filing dates:** When each note was filed, or finished, for **Recently filed** (**Recently done** with an inbox tag).
 
 Recent picks and filing dates are kept in Obsidian's local storage for this
 vault, on this device. They don't sync to your other devices.
