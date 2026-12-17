@@ -25,7 +25,7 @@ around that.
 | `filing.ts` | What filed means, and what the unfiled tag should be. |
 | `vocabulary.ts` | Axes and values, and the one place a value is read off a note's tags. |
 | `tags.ts` | Reading the `tags` property in all its shapes, and writing an answer. |
-| `inbox.ts` | What the inbox block lists, and the filing log. |
+| `inbox.ts` | What the inbox block lists, the option a block can carry, and the filing log. |
 | `template.ts` | Filling a template in, dates in names, the cursor. |
 | `prompts.ts` | Reading prompts from templates, taking them out of a new note, and where to draw them. |
 | `recent.ts` | Ordering choices by what was picked last. |

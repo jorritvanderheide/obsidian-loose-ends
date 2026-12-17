@@ -79,8 +79,8 @@ export default class LooseEndsPlugin extends Plugin {
 
 		this.syncAxisCommands();
 
-		this.registerMarkdownCodeBlockProcessor(INBOX_BLOCK, (_source, el, ctx) => {
-			ctx.addChild(new InboxBlock(el, this.context(), ctx.sourcePath));
+		this.registerMarkdownCodeBlockProcessor(INBOX_BLOCK, (source, el, ctx) => {
+			ctx.addChild(new InboxBlock(el, this.context(), ctx.sourcePath, source));
 		});
 
 		// Filing on a note's own menu, wherever Obsidian offers one: the file

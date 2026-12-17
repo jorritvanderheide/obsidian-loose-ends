@@ -94,8 +94,11 @@ wrote. The details are in [Templates](templates.md).
   The same goes for the comment under the title of a note whose template has
   no other heading, which is recognised by its words.
 - **The inbox block** is a `loose-ends` code block (`INBOX_BLOCK`). Its name
-  can't change. What's inside it is ignored today, so an option added later
-  needs an empty block to keep meaning what it means now.
+  can't change. An empty block shows everything, and has to keep doing so. The
+  one option is the line `recently filed: hide` (`blockOptions`). Every other
+  line is ignored, as all of a block's contents were before that option came,
+  so a new option can't turn a line somebody already wrote into a mistake:
+  only its own line with a value it doesn't know gets a message.
 
 ## Commands
 

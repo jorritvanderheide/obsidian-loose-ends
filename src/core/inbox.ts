@@ -34,6 +34,39 @@ export interface Filing {
  */
 export const UNFILED_ICON = 'archive-x';
 
+/** What a block's lines ask for, or what is wrong with one of them. */
+export type BlockOptions = { recent: boolean } | { problem: string };
+
+/**
+ * What an inbox block asks for, from the lines inside it.
+ *
+ * One option, `recently filed: hide`, which leaves that list out of this
+ * block: on a note where only what is still waiting matters. `show` is the
+ * same as no line at all.
+ *
+ * Every other line is ignored. Until this option came, a block's contents
+ * meant nothing, so a block somebody wrote something in has to keep working.
+ * Only this line with a value it doesn't know is a mistake worth saying, since
+ * that is somebody trying to use it.
+ */
+export function blockOptions(source: string): BlockOptions {
+	let recent = true;
+	for (const raw of source.split(/\r?\n/)) {
+		const line = raw.trim();
+		const match = /^([^:]+):(.*)$/.exec(line);
+		if (match?.[1]?.trim().toLowerCase() !== 'recently filed') continue;
+		const value = (match[2] ?? '').trim().toLowerCase();
+		if (value === 'hide') recent = false;
+		else if (value === 'show') recent = true;
+		else {
+			return {
+				problem: `This inbox block has a line Loose Ends doesn't understand: "${line}". Write "recently filed: hide" to leave that list out, or remove the line to show it.`,
+			};
+		}
+	}
+	return { recent };
+}
+
 /** How long a filed note stays under Recently filed. */
 export const RECENT_FOR = 7 * 24 * 60 * 60 * 1000;
 

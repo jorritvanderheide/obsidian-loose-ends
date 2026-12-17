@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	blockOptions,
 	filedLabel,
 	INBOX_ROWS,
 	inboxLabel,
@@ -131,6 +132,36 @@ describe('owedLabel', () => {
 
 	it('names several in order', () => {
 		expect(owedLabel([domain, source, { namespace: 'type', values: ['x'] }])).toBe('Still missing domain, source and type');
+	});
+});
+
+describe('blockOptions', () => {
+	it('shows Recently filed in an empty block', () => {
+		expect(blockOptions('')).toEqual({ recent: true });
+		expect(blockOptions('\n  \n')).toEqual({ recent: true });
+	});
+
+	it('leaves it out when the block says so, in any case and spacing', () => {
+		expect(blockOptions('recently filed: hide')).toEqual({ recent: false });
+		expect(blockOptions('  Recently Filed :  HIDE  \r\n')).toEqual({ recent: false });
+	});
+
+	it('takes show for what an empty block does', () => {
+		expect(blockOptions('recently filed: show')).toEqual({ recent: true });
+	});
+
+	// A block's contents meant nothing before this option, so they still don't.
+	it('ignores every line that is not the option', () => {
+		expect(blockOptions('my inbox\ncollection: Thesis\nrecently filed: hide')).toEqual({ recent: false });
+		expect(blockOptions('just a note to myself')).toEqual({ recent: true });
+	});
+
+	it("says so when the option's value is one it doesn't know", () => {
+		expect(blockOptions('recently filed: no')).toEqual({
+			problem:
+				'This inbox block has a line Loose Ends doesn\'t understand: "recently filed: no". Write "recently filed: hide" to leave that list out, or remove the line to show it.',
+		});
+		expect(blockOptions('recently filed:')).toHaveProperty('problem');
 	});
 });
 

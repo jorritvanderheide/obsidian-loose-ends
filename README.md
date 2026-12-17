@@ -169,6 +169,17 @@ If you want to work on the plugin:
 - **Recently filed** - The notes you filed with File note or a Set command in
   the last seven days, on this device. With an inbox tag, a note is listed
   once you've both finished and filed it, whichever came last.
+- **A block without Recently filed** - On a note where you only want to see
+  what's still waiting, like a weekly routine, write this line inside the
+  block:
+
+  ````
+  ```loose-ends
+  recently filed: hide
+  ```
+  ````
+
+  An empty block shows the list.
 
 ### 5.4 Staying honest
 

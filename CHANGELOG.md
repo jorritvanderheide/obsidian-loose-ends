@@ -24,6 +24,10 @@ breaking is in [Compatibility](docs/compatibility.md).
 - **Put back in inbox.** A finished note has this in its right-click menu. It
   puts your inbox tag on the note again, for a note you finished too soon.
 
+- **An inbox block can leave Recently filed out.** Write `recently filed: hide`
+  on a line inside the block, for a note where you only want to see what's
+  still waiting. An empty block shows the list, as before.
+
 - **Recently done is called Recently filed again.** With an inbox tag the
   list was headed Recently done. It's Recently filed either way now, and
   still lists a note once you've finished and filed it.

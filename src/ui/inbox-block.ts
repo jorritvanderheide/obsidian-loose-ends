@@ -10,6 +10,7 @@ import { fileNote, finishNote } from '../commands/file-note';
 import type { Context } from '../context';
 import {
 	UNFILED_ICON,
+	blockOptions,
 	filedLabel,
 	inboxLabel,
 	recentlyFiled,
@@ -17,6 +18,7 @@ import {
 	unfiledNotes,
 	nextLabel,
 	unfinishedNotes,
+	type BlockOptions,
 	type InboxNote,
 } from '../core/inbox';
 import { inScope } from '../core/scope';
@@ -40,6 +42,8 @@ export class InboxBlock extends MarkdownRenderChild {
 		private readonly context: Context,
 		/** The note holding the block, which is left out of its own list. */
 		private readonly host: string,
+		/** The lines inside the block, which may ask for something (`blockOptions`). */
+		private readonly source: string,
 	) {
 		super(containerEl);
 	}
@@ -77,16 +81,21 @@ export class InboxBlock extends MarkdownRenderChild {
 	}
 
 	private draw(): void {
-		renderInbox(this.containerEl, this.context, this.host);
+		renderInbox(this.containerEl, this.context, this.host, blockOptions(this.source));
 	}
 }
 
-function renderInbox(root: HTMLElement, context: Context, host: string): void {
+function renderInbox(root: HTMLElement, context: Context, host: string, options: BlockOptions): void {
 	const { app, settings } = context;
-	const redraw = () => renderInbox(root, context, host);
+	const redraw = () => renderInbox(root, context, host, options);
 	root.empty();
 	root.addClass('loose-ends-inbox');
 	const tree = root.createDiv({ cls: 'nav-files-container loose-ends-tree' });
+
+	if ('problem' in options) {
+		tree.createDiv({ cls: 'pane-empty', text: options.problem });
+		return;
+	}
 
 	const axes = activeAxes(settings);
 	const inboxTag = inboxTagOf(settings);
@@ -155,6 +164,12 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 				run: (file) => void fileNote(context, file),
 			}),
 		);
+	}
+
+	// A block can leave this list out (`recently filed: hide`).
+	if (!options.recent) {
+		highlight(root, app);
+		return;
 	}
 
 	// Shut by default: what is done asks nothing of you, and open it would take
