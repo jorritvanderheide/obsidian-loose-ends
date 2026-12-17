@@ -124,14 +124,18 @@ interface Drawn {
  * and whether a section is written, is `noteComments` in core.
  *
  * - **An empty section:** the comment is hidden and its words are drawn on the
- *   blank line under it, the line you answer on, where the prompt is drawn
- *   without the setting too. A click on it lands there, ready to type.
+ *   line you answer on, the one Add note leaves the cursor on. A click on it lands there,
+ *   ready to type. Backspace on that empty line takes the comment along as one
+ *   unit; the section is then empty without one, so the template's prompt is
+ *   drawn there instead (`ghosts`), and undo brings the comment back.
  * - **A written section:** the comment is hidden, with the blank line above
- *   it, so the heading sits over what you wrote. Backspace at the start of
- *   the line after it takes the hidden lines and that line break as one
- *   unit, so it never glues your text onto the comment. Undo brings them back.
- * - **A comment the cursor or a selection is in** is shown as text, so nothing
- *   is ever typed into something hidden.
+ *   it, so the heading sits over what you wrote.
+ * - **A comment the cursor or a selection touches is shown as text**, and so
+ *   is one the cursor is right before (the end of the line above it) or, in a
+ *   written section, right after (the start of the line below it). Delete or
+ *   Backspace there then works on text you can see, and never glues your
+ *   words onto a comment you can't, which would turn it into plain text and
+ *   take the heading or the prompt with it.
  *
  * Source mode shows the comments as they are. A state field rather than a view
  * plugin, because hiding whole lines can only be done from one.
@@ -154,6 +158,16 @@ export function writtenPrompts(source: GhostSource) {
 
 const NOTHING: Drawn = { decorations: Decoration.none, atomic: Decoration.none };
 
+/**
+ * The line, counted from zero, to draw an empty section's prompt on under a
+ * comment ending on line `end`, when the line under it is blank: the next one
+ * too when it is blank as well, like `emptyLineUnder` in core.
+ */
+function answerLine(doc: EditorState['doc'], end: number): number {
+	const blank = (n: number) => n < doc.lines && doc.line(n + 1).text.trim() === '';
+	return blank(end + 1) && blank(end + 2) ? end + 2 : end + 1;
+}
+
 function drawWritten(state: EditorState, source: GhostSource): Drawn {
 	const file = state.field(editorInfoField, false)?.file;
 	const live = state.field(editorLivePreviewField, false) === true;
@@ -169,20 +183,31 @@ function drawWritten(state: EditorState, source: GhostSource): Drawn {
 	for (const comment of noteComments(doc.toString(), source.prompts())) {
 		const from = doc.line((comment.written && comment.blankBefore ? comment.start - 1 : comment.start) + 1).from;
 		const to = doc.line(comment.end + 1).to;
+		// Right before it counts as touching it; in a written section, right after
+		// it too. An empty section's answer line starts right after it, and the
+		// cursor waits there, so there it doesn't.
+		const answer = !comment.written && comment.blankAfter ? answerLine(doc, comment.end) : null;
+		const hidden = answer === null ? to : doc.line(answer).to;
+		const near = touched(Math.max(from - 1, 0), comment.written ? to + 1 : hidden);
 		// An unclosed comment can run into the next one, and two hidden ranges
 		// may not overlap: the second is left as text.
-		if (touched(from, to) || from <= after) continue;
+		if (near || from <= after) continue;
 
 		if (comment.written) {
 			decorations.add(from, to, Decoration.replace({ block: true }));
-			atomic.add(from, Math.min(to + 1, doc.length), unit);
-			after = to;
-		} else if (comment.blankAfter) {
-			const answer = doc.line(comment.end + 2).from;
-			decorations.add(from, to, Decoration.replace({ block: true }));
-			decorations.add(answer, answer, Decoration.widget({ widget: new Prompt(comment.text), side: 1 }));
 			atomic.add(from, to, unit);
-			after = answer;
+			after = to;
+		} else if (answer !== null) {
+			// The answer line, chosen as without the setting: the second blank line
+			// when there are two, which is where Add note leaves the cursor. The
+			// blank line between it and the comment is hidden with the comment, so
+			// the prompt sits where it would without one and nothing moves when
+			// you start typing.
+			const at = doc.line(answer + 1).from;
+			decorations.add(from, hidden, Decoration.replace({ block: true }));
+			decorations.add(at, at, Decoration.widget({ widget: new Prompt(comment.text), side: 1 }));
+			atomic.add(from, at, unit);
+			after = at;
 		} else {
 			// No line under it to draw on, at the end of the note say: drawn in
 			// the comment's place.

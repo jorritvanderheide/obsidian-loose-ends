@@ -82,8 +82,8 @@ wrote. The details are in [Templates](templates.md).
   change to either rule changes which prompts existing notes show. A section
   ends at the next heading of its own level or higher, or at the next heading
   the template has; a deeper heading of the note's own counts as written in
-  it. With **Write prompts into notes** on, the comment right under such a
-  heading in a note is read as its prompt and never counts as written, so
+  it. With **Write prompts into notes** on, the comment right under a template
+  heading that has a prompt is read as that heading's prompt and never counts as written, so
   changing that rule changes what notes already carrying comments look like.
 - **The inbox block** is a `loose-ends` code block (`INBOX_BLOCK`). Its name
   can't change. What's inside it is ignored today, so an option added later
