@@ -113,6 +113,32 @@ You can also run **Refresh tags** to check every note right away.
 
 ## The inbox
 
+### What's the difference between the inbox and unfiled?
+
+A note is unfiled while an axis has no answer on it, and Loose Ends works that
+out from its tags. A note is in your inbox until you say you're done with it,
+with **Finish note**, which no tag can tell. So a note can have every tag and
+still be in your inbox, and the inbox is only there if you set an **Inbox
+tag**. Finish note asks for any missing answer first, so a finished note is
+always filed.
+
+### "Loose Ends has no inbox yet."
+
+**Finish note** needs an inbox tag. Set Settings → Loose Ends → **Inbox tag**,
+for example to `inbox`. From then on, **Add note** puts every new note in your
+inbox.
+
+### "Loose Ends' inbox tag is the same as its unfiled tag, so there's no inbox."
+
+One tag can't mean both "no tags yet" and "not done yet", because Loose Ends
+takes the unfiled tag off as soon as the last answer is in. Give one of them
+another name in the settings, such as `unfiled` for the unfiled tag.
+
+### "This note isn't in the inbox."
+
+**Finish note** only takes a note out of the inbox. To give a note that isn't
+in it its missing tags, use **File note**.
+
 ### How do I show the inbox?
 
 Put this block on any note, like a dashboard:

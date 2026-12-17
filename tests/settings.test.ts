@@ -3,6 +3,8 @@ import { mirrorUpdate } from '../src/core/filing';
 import {
 	activeAxes,
 	DEFAULT_SETTINGS,
+	inboxActive,
+	inboxTagOf,
 	loadSettings,
 	mirrorActive,
 	mirrorKey,
@@ -139,6 +141,12 @@ describe('loadSettings', () => {
 		expect(loadSettings({ rememberTemplate: 'no' }).rememberTemplate).toBe(true);
 		expect(loadSettings({ rememberTemplate: false }).rememberTemplate).toBe(false);
 		expect(loadSettings({}).promptsInNotes).toBe(false);
+		expect(loadSettings({}).inboxTag).toBe('');
+		expect(loadSettings({ inboxTag: ' #inbox ' }).inboxTag).toBe('inbox');
+		// One tag can't say both "no answer yet" and "not done yet".
+		expect(inboxActive({ inboxTag: 'inbox', unfiledTag: 'inbox' })).toBe(false);
+		expect(inboxTagOf({ inboxTag: 'inbox', unfiledTag: 'inbox' })).toBe('');
+		expect(inboxTagOf({ inboxTag: 'inbox', unfiledTag: '' })).toBe('inbox');
 		expect(loadSettings({ promptsInNotes: 'yes' }).promptsInNotes).toBe(false);
 		expect(loadSettings({ promptsInNotes: true }).promptsInNotes).toBe(true);
 	});
@@ -174,6 +182,7 @@ describe('settings saved by released versions', () => {
 					{ namespace: 'source', values: ['article', 'book'] },
 				],
 				unfiledTag: 'status/unfiled',
+				inboxTag: '',
 			},
 		},
 		// Saved by 1.2.0 to 1.5.1: rememberTemplate was added in 1.2.0.
@@ -200,6 +209,7 @@ describe('settings saved by released versions', () => {
 					{ namespace: 'source', values: ['article', 'book', 'meeting'] },
 				],
 				unfiledTag: 'inbox',
+				inboxTag: '',
 			},
 		},
 		// Saved by 1.6.2, which kept a slash at the start of a top-level tag and
@@ -229,6 +239,7 @@ describe('settings saved by released versions', () => {
 					{ namespace: '/source', values: ['article'] },
 				],
 				unfiledTag: 'inbox',
+				inboxTag: '',
 			},
 		},
 	};

@@ -1,18 +1,19 @@
-// File note in a note's own title bar, beside the editor mode toggle, for as
-// long as the note waits in the inbox.
+// A pill in a note's own title bar, beside the editor mode toggle: Finish note
+// while the note is in the inbox, File note while it is only unfiled.
 //
-// The inbox block is where you go to file; this is for the note you already
-// have open, so filing it is one click where your hand already is.
+// The inbox block is where you go to work through them; this is for the note
+// you already have open, so it is one click where your hand already is.
 //
 // Wiring only. Whether a note waits, and what it still owes, are core's to say.
 
 import { MarkdownView, setIcon, type App } from 'obsidian';
-import { fileNote } from '../commands/file-note';
+import { fileNote, finishNote } from '../commands/file-note';
 import type { Context } from '../context';
 import { isFiled, missingAxes } from '../core/filing';
-import { inboxLabel, owedLabel } from '../core/inbox';
+import { isUnfinished } from '../core/finishing';
+import { inboxLabel, owedLabel, unfinishedLabel } from '../core/inbox';
 import { inScope } from '../core/scope';
-import { activeAxes } from '../core/settings';
+import { activeAxes, inboxTagOf } from '../core/settings';
 import { readTags } from '../core/tags';
 import { cachedTags } from '../frontmatter';
 
@@ -44,18 +45,23 @@ function decorateOne(context: Context, view: MarkdownView): void {
 	const file = view.file;
 	const axes = activeAxes(settings);
 	const tags = file && inScope(file.path, settings) ? readTags(cachedTags(app, file)) : null;
-	const waiting = tags !== null && !isFiled(axes, tags);
+	const inboxTag = inboxTagOf(settings);
+	const unfinished = tags !== null && isUnfinished(tags, inboxTag);
+	const waiting = tags !== null && (unfinished || !isFiled(axes, tags));
 
 	let pill = view.containerEl.querySelector<HTMLElement>(`.${PILL}`);
 	if (!pill && !waiting) return;
-	// The handler reads the view when it runs: a view outlives the notes shown
-	// in it, and a pill made for one note would otherwise file the first one.
-	// Scope is checked again on click: File note given a file doesn't check
-	// it, and a pill that outlived a change of notes folder would otherwise
-	// tag a note outside it.
+	// The handler reads the view and the note when it runs: a view outlives the
+	// notes shown in it, and a pill made for one note would otherwise act on
+	// the first one. Scope is checked again on click: the commands given a file
+	// don't check it, and a pill that outlived a change of notes folder would
+	// otherwise tag a note outside it.
 	pill ??= view.addAction('inbox', 'File note', () => {
 		const current = view.file;
-		if (current && inScope(current.path, context.settings)) void fileNote(context, current);
+		if (!current || !inScope(current.path, context.settings)) return;
+		const now = readTags(cachedTags(context.app, current));
+		if (isUnfinished(now, inboxTagOf(context.settings))) void finishNote(context, current);
+		else void fileNote(context, current);
 	});
 	pill.addClass(PILL);
 	pill.toggle(waiting);
@@ -63,8 +69,9 @@ function decorateOne(context: Context, view: MarkdownView): void {
 
 	// Drawn again only when what it says changed: this runs after every
 	// change to any note, and rebuilding it makes a tooltip being read blink.
-	const label = inboxLabel(settings.unfiledTag);
-	const hint = `File note. ${owedLabel(missingAxes(axes, tags))}.`;
+	const missing = missingAxes(axes, tags);
+	const label = unfinished ? inboxLabel(inboxTag) : inboxLabel(settings.unfiledTag);
+	const hint = unfinished ? `Finish note. ${unfinishedLabel(missing)}.` : `File note. ${owedLabel(missing)}.`;
 	if (pill.dataset.label === label && pill.getAttribute('aria-label') === hint) return;
 	pill.dataset.label = label;
 	pill.empty();

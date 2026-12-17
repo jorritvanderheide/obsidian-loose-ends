@@ -1,11 +1,12 @@
-// What the inbox block lists: the notes still owing an answer, and the ones
-// that stopped owing one lately.
+// What the inbox block lists: the notes in the inbox (unfinished), the notes
+// still owing an answer (unfiled), and the ones done lately.
 //
 // Filed is read off the tags here as everywhere else. The one thing kept is
 // when a note was filed, because no tag says that, and it only ever decides
 // whether a filed note is shown as recent. It never decides that one is filed.
 
 import { isFiled, missingAxes } from './filing';
+import { isUnfinished } from './finishing';
 import { bareTag } from './tags';
 import type { Axis } from './vocabulary';
 
@@ -54,12 +55,41 @@ export function inboxLabel(unfiledTag: string): string {
 	return word === '' ? 'Unfiled' : word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-/** The notes still owing an answer, newest first, with what each one owes. */
-export function unfiledNotes(notes: readonly InboxNote[], axes: readonly Axis[]): { note: InboxNote; missing: Axis[] }[] {
+/** Newest first, then by name, so two notes made in the same second keep an order. */
+function newestFirst(a: { note: InboxNote }, b: { note: InboxNote }): number {
+	return b.note.created - a.note.created || a.note.title.localeCompare(b.note.title);
+}
+
+/**
+ * The notes in the inbox, newest first, with the answers each still owes,
+ * which Finish note asks for first. Empty with no inbox tag.
+ */
+export function unfinishedNotes(
+	notes: readonly InboxNote[],
+	axes: readonly Axis[],
+	inboxTag: string,
+): { note: InboxNote; missing: Axis[] }[] {
 	return notes
+		.filter((note) => isUnfinished(note.tags, inboxTag))
+		.map((note) => ({ note, missing: missingAxes(axes, note.tags) }))
+		.sort(newestFirst);
+}
+
+/**
+ * The notes still owing an answer, newest first, with what each one owes.
+ * Without the ones in the inbox, which are listed there with what they owe,
+ * so no note is listed twice.
+ */
+export function unfiledNotes(
+	notes: readonly InboxNote[],
+	axes: readonly Axis[],
+	inboxTag = '',
+): { note: InboxNote; missing: Axis[] }[] {
+	return notes
+		.filter((note) => !isUnfinished(note.tags, inboxTag))
 		.map((note) => ({ note, missing: missingAxes(axes, note.tags) }))
 		.filter((entry) => entry.missing.length > 0)
-		.sort((a, b) => b.note.created - a.note.created || a.note.title.localeCompare(b.note.title));
+		.sort(newestFirst);
 }
 
 /**
@@ -74,14 +104,23 @@ export function recentlyFiled(
 	axes: readonly Axis[],
 	log: readonly Filing[],
 	now: number,
+	inboxTag = '',
 ): { note: InboxNote; at: number }[] {
 	const byPath = new Map(notes.map((note) => [note.path, note]));
 	const out: { note: InboxNote; at: number }[] = [];
 	for (const { path, at } of log) {
 		const note = byPath.get(path);
-		if (note && now - at < RECENT_FOR && isFiled(axes, note.tags)) out.push({ note, at });
+		// Filed and finished now, not only logged: a note back in a list is
+		// listed there instead.
+		const done = note !== undefined && isFiled(axes, note.tags) && !isUnfinished(note.tags, inboxTag);
+		if (note && now - at < RECENT_FOR && done) out.push({ note, at });
 	}
 	return out.sort((a, b) => b.at - a.at);
+}
+
+/** What a note in the inbox still needs, for its tooltip: its missing answers first. */
+export function unfinishedLabel(missing: readonly Axis[]): string {
+	return missing.length === 0 ? 'Finish it once you are done with it' : `${owedLabel(missing)}, then finish it`;
 }
 
 /** What an unfiled note still owes, for its tooltip. */
@@ -103,12 +142,12 @@ const AGO = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
  * In English, like the rest of the block. Nothing under Recently filed is
  * older than `RECENT_FOR`, so days are the largest unit it needs.
  */
-export function filedLabel(at: number, now: number): string {
+export function filedLabel(at: number, now: number, verb = 'Filed'): string {
 	const ago = Math.max(0, now - at);
-	if (ago < MINUTE) return 'Filed just now';
-	if (ago < HOUR) return `Filed ${AGO.format(-Math.floor(ago / MINUTE), 'minute')}`;
-	if (ago < DAY) return `Filed ${AGO.format(-Math.floor(ago / HOUR), 'hour')}`;
-	return `Filed ${AGO.format(-Math.floor(ago / DAY), 'day')}`;
+	if (ago < MINUTE) return `${verb} just now`;
+	if (ago < HOUR) return `${verb} ${AGO.format(-Math.floor(ago / MINUTE), 'minute')}`;
+	if (ago < DAY) return `${verb} ${AGO.format(-Math.floor(ago / HOUR), 'hour')}`;
+	return `${verb} ${AGO.format(-Math.floor(ago / DAY), 'day')}`;
 }
 
 /**

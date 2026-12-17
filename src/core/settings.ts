@@ -54,6 +54,13 @@ export interface Settings {
 	 * that is actually on the note.
 	 */
 	unfiledTag: string;
+	/**
+	 * The tag a note carries while it is unfinished: put on by Add note, taken
+	 * off by Finish note, and nothing else. Stored rather than derived, because
+	 * nothing in a note says you are done with it but you. Empty means no inbox,
+	 * and so does a tag equal to the unfiled tag (`inboxActive`).
+	 */
+	inboxTag: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -64,6 +71,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	promptsInNotes: false,
 	axes: [],
 	unfiledTag: '',
+	inboxTag: '',
 };
 
 function asString(value: unknown, fallback: string): string {
@@ -106,6 +114,7 @@ export function loadSettings(data: unknown): Settings {
 		promptsInNotes: typeof raw.promptsInNotes === 'boolean' ? raw.promptsInNotes : DEFAULT_SETTINGS.promptsInNotes,
 		axes: readAxes(raw.axes),
 		unfiledTag: bareTag(asString(raw.unfiledTag, DEFAULT_SETTINGS.unfiledTag)),
+		inboxTag: bareTag(asString(raw.inboxTag, DEFAULT_SETTINGS.inboxTag)),
 	};
 }
 
@@ -130,6 +139,20 @@ export function activeAxes(settings: Settings): Axis[] {
  */
 export function mirrorActive(settings: Pick<Settings, 'unfiledTag'>): boolean {
 	return settings.unfiledTag !== '';
+}
+
+/**
+ * Whether there is an inbox: an inbox tag, and one that isn't the unfiled tag.
+ * The same tag can't say both "no answer yet" and "not done yet", because the
+ * mirror would take it off the moment the last answer went in.
+ */
+export function inboxActive(settings: Pick<Settings, 'unfiledTag' | 'inboxTag'>): boolean {
+	return settings.inboxTag !== '' && settings.inboxTag !== settings.unfiledTag;
+}
+
+/** The inbox tag in effect: empty while there is no inbox. */
+export function inboxTagOf(settings: Pick<Settings, 'unfiledTag' | 'inboxTag'>): string {
+	return inboxActive(settings) ? settings.inboxTag : '';
 }
 
 /**

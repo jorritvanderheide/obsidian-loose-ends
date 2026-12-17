@@ -2,21 +2,30 @@
 // file explorer, so the two cannot drift apart.
 
 import type { Menu, TFile } from 'obsidian';
-import { fileNote, setAxis } from '../commands/file-note';
+import { fileNote, finishNote, setAxis } from '../commands/file-note';
 import type { Context } from '../context';
 import { isFiled } from '../core/filing';
-import { activeAxes } from '../core/settings';
+import { isUnfinished } from '../core/finishing';
+import { activeAxes, inboxTagOf } from '../core/settings';
 import { readTags } from '../core/tags';
 import { cachedTags } from '../frontmatter';
 
 /**
- * File note while the note still owes an answer, and Set for every axis
- * whether or not it does: an answer given in a hurry is the one most likely to
- * want changing.
+ * Finish note while the note is in the inbox, File note while it only owes an
+ * answer, and Set for every axis whether or not it does: an answer given in a
+ * hurry is the one most likely to want changing.
  */
 export function addFilingItems(menu: Menu, context: Context, file: TFile): void {
 	const axes = activeAxes(context.settings);
-	if (!isFiled(axes, readTags(cachedTags(context.app, file)))) {
+	const tags = readTags(cachedTags(context.app, file));
+	if (isUnfinished(tags, inboxTagOf(context.settings))) {
+		menu.addItem((item) =>
+			item
+				.setTitle('Finish note')
+				.setIcon('check')
+				.onClick(() => void finishNote(context, file)),
+		);
+	} else if (!isFiled(axes, tags)) {
 		menu.addItem((item) =>
 			item
 				.setTitle('File note')

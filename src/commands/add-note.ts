@@ -19,7 +19,7 @@ import {
 	templateName,
 	templateOrder,
 } from '../core/template';
-import { syncMirror } from '../mirror';
+import { startNote } from '../mirror';
 import { templateFiles } from '../templates';
 import type { Choice } from '../ui/choose';
 import { promptForNote } from '../ui/prompt';
@@ -126,7 +126,7 @@ export async function addNote(context: Context): Promise<void> {
 		const { text, fromEnd } = placeCursor(note.text);
 		await ensureFolder(context, folder);
 		const file = await context.app.vault.create(notePath(folder, note.name), text);
-		await syncMirror(context.app, file, context.settings);
+		await startNote(context.app, file, context.settings);
 		const leaf = context.app.workspace.getLeaf(false);
 		await leaf.openFile(file);
 		if (fromEnd !== null && leaf.view instanceof MarkdownView) {

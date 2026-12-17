@@ -6,22 +6,32 @@
 // decided in `core/inbox.ts`.
 
 import { MarkdownRenderChild, MarkdownView, Menu, debounce, setIcon, type App, type TFile } from 'obsidian';
-import { fileNote } from '../commands/file-note';
+import { fileNote, finishNote } from '../commands/file-note';
 import type { Context } from '../context';
-import { filedLabel, inboxLabel, owedLabel, recentlyFiled, rowsShown, unfiledNotes, type InboxNote } from '../core/inbox';
+import {
+	filedLabel,
+	inboxLabel,
+	owedLabel,
+	recentlyFiled,
+	rowsShown,
+	unfiledNotes,
+	unfinishedLabel,
+	unfinishedNotes,
+	type InboxNote,
+} from '../core/inbox';
 import { inScope } from '../core/scope';
-import { activeAxes } from '../core/settings';
+import { activeAxes, inboxTagOf } from '../core/settings';
 import { inboxNotes, loadFilings, onInboxChange } from '../inbox';
 import { addFilingItems } from './note-menu';
 
 export const INBOX_BLOCK = 'loose-ends';
 
 /**
- * Whether the inbox shows every note and whether Recently filed is open, for
- * as long as Obsidian is. Shared by every block, so switching a note between
+ * Which lists show every note, and whether the recent ones are open, for as
+ * long as Obsidian is. Shared by every block, so switching a note between
  * reading and editing, which draws the block again, keeps them as they were.
  */
-let expanded = false;
+const expanded = new Set<string>();
 let openFiled = false;
 
 export class InboxBlock extends MarkdownRenderChild {
@@ -79,7 +89,8 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 	const tree = root.createDiv({ cls: 'nav-files-container loose-ends-tree' });
 
 	const axes = activeAxes(settings);
-	if (axes.length === 0) {
+	const inboxTag = inboxTagOf(settings);
+	if (axes.length === 0 && inboxTag === '') {
 		tree.createDiv({
 			cls: 'pane-empty',
 			text: 'No axes yet, so every note counts as filed. Add one in the Loose Ends settings.',
@@ -88,40 +99,62 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 	}
 
 	const notes = inboxNotes(app, settings).filter((note) => note.path !== host);
-	const unfiled = unfiledNotes(notes, axes);
-	const filed = recentlyFiled(notes, axes, loadFilings(app), Date.now());
+	const unfinished = unfinishedNotes(notes, axes, inboxTag);
+	const unfiled = unfiledNotes(notes, axes, inboxTag);
+	const filed = recentlyFiled(notes, axes, loadFilings(app), Date.now(), inboxTag);
 
-	// Always open. It is what the block is for, and a fold would only hide it.
-	const inbox = folder(tree, {
-		label: inboxLabel(settings.unfiledTag),
-		icon: 'inbox',
-		hint: 'Notes still missing an answer.',
-		count: unfiled.length,
-		open: true,
-	});
-	if (inbox) {
-		const shown = rowsShown(unfiled.length, expanded);
-		for (const { note, missing } of unfiled.slice(0, shown)) {
-			const row = noteRow(inbox, context, note, owedLabel(missing));
-			if (!row) continue;
-			const file = row.file;
-			const actions = row.el.createDiv({ cls: 'loose-ends-actions' });
-			iconButton(actions, 'tag', 'File note', () => void fileNote(context, file));
+	/** One list of notes, always open: it is what the block is for, and a fold would only hide it. */
+	const list = (
+		key: string,
+		entries: { note: InboxNote; missing: (typeof axes)[number][] }[],
+		section: { label: string; icon: string; hint: string },
+		row: (entry: { note: InboxNote; missing: (typeof axes)[number][] }) => { tooltip: string; icon: string; action: string; run: (file: TFile) => void },
+	) => {
+		const el = folder(tree, { ...section, count: entries.length, open: true });
+		if (!el) return;
+		const shown = rowsShown(entries.length, expanded.has(key));
+		for (const entry of entries.slice(0, shown)) {
+			const { tooltip, icon, action, run } = row(entry);
+			const drawn = noteRow(el, context, entry.note, tooltip);
+			if (!drawn) continue;
+			const file = drawn.file;
+			iconButton(drawn.el.createDiv({ cls: 'loose-ends-actions' }), icon, action, () => run(file));
 		}
-		if (unfiled.length > shown) {
-			treeRow(inbox, `and ${unfiled.length - shown} more`, () => {
-				expanded = true;
+		if (entries.length > shown) {
+			treeRow(el, `and ${entries.length - shown} more`, () => {
+				expanded.add(key);
 				redraw();
 			}).addClass('loose-ends-more');
 		}
+	};
+
+	// The inbox first, when there is one: what you haven't finished. Then
+	// what only lacks an answer, which a note in the inbox is never listed
+	// under as well.
+	if (inboxTag !== '') {
+		list('inbox', unfinished, { label: inboxLabel(inboxTag), icon: 'inbox', hint: "Notes you haven't finished yet." }, ({ missing }) => ({
+			tooltip: unfinishedLabel(missing),
+			icon: 'check',
+			action: 'Finish note',
+			run: (file) => void finishNote(context, file),
+		}));
+	}
+	if (axes.length > 0) {
+		list(
+			'unfiled',
+			unfiled,
+			{ label: inboxLabel(settings.unfiledTag), icon: inboxTag === '' ? 'inbox' : 'tag', hint: 'Notes still missing an answer.' },
+			({ missing }) => ({ tooltip: owedLabel(missing), icon: 'tag', action: 'File note', run: (file) => void fileNote(context, file) }),
+		);
 	}
 
 	// Shut by default: what is done asks nothing of you, and open it would take
 	// rows from the notes that do.
+	const verb = inboxTag === '' ? 'Filed' : 'Finished';
 	const recent = folder(tree, {
-		label: 'Recently filed',
+		label: `Recently ${verb.toLowerCase()}`,
 		icon: 'archive',
-		hint: 'Notes filed in the last 7 days, on this device.',
+		hint: `Notes ${verb.toLowerCase()} in the last 7 days, on this device.`,
 		count: filed.length,
 		open: openFiled,
 		toggle: () => {
@@ -131,7 +164,7 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 		cls: 'loose-ends-recent',
 	});
 	if (recent) {
-		for (const { note, at } of filed) noteRow(recent, context, note, filedLabel(at, Date.now()));
+		for (const { note, at } of filed) noteRow(recent, context, note, filedLabel(at, Date.now(), verb));
 	}
 
 	highlight(root, app);

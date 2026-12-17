@@ -4,9 +4,11 @@
 // metadata listener would see its own write, decide again, and write again.
 
 import { TFile, type App } from 'obsidian';
-import { mirrorUpdate } from './core/filing';
+import { mirrorUpdate, withMirror } from './core/filing';
+import { finishUpdate, inboxRenameUpdate, startUpdate } from './core/finishing';
 import { inScope } from './core/scope';
-import { activeAxes, mirrorActive, type Settings } from './core/settings';
+import { activeAxes, inboxTagOf, mirrorActive, type Settings } from './core/settings';
+import { canRewriteTags, readTags } from './core/tags';
 import { cachedTags, editFrontmatter } from './frontmatter';
 
 /**
@@ -43,6 +45,60 @@ export async function sweepMirror(app: App, settings: Settings, formerTag = ''):
 	let changed = 0;
 	for (const file of app.vault.getMarkdownFiles()) {
 		if (await syncMirror(app, file, settings, formerTag)) changed += 1;
+	}
+	return changed;
+}
+
+/**
+ * A note Add note just made: the unfiled tag in line, and the inbox tag on, in
+ * one write. Every note Add note makes starts unfinished, whatever its
+ * template answered, because only you can say you're done with it.
+ */
+export async function startNote(app: App, file: TFile, settings: Settings): Promise<void> {
+	if (!inScope(file.path, settings)) return;
+	const inboxTag = inboxTagOf(settings);
+	await editFrontmatter(app, file, (frontmatter) => {
+		if (!canRewriteTags(frontmatter.tags)) return;
+		const mirrored = withMirror(activeAxes(settings), readTags(frontmatter.tags), settings.unfiledTag);
+		const next = startUpdate(mirrored, inboxTag) ?? mirrored;
+		if (next.length === 0) return;
+		frontmatter.tags = next;
+	});
+}
+
+/**
+ * Take the inbox tag off a note, for Finish note. True when it came off; false
+ * when it wasn't there, or the tags property holds something writing it back
+ * would lose.
+ */
+export async function finishTag(app: App, file: TFile, settings: Settings): Promise<boolean> {
+	const inboxTag = inboxTagOf(settings);
+	let wrote = false;
+	await editFrontmatter(app, file, (frontmatter) => {
+		const next = finishUpdate(frontmatter.tags, inboxTag);
+		if (next === null) return;
+		if (next.length === 0) delete frontmatter.tags;
+		else frontmatter.tags = next;
+		wrote = true;
+	});
+	return wrote;
+}
+
+/**
+ * Move every note in scope from the inbox tag `from` to the one in the settings
+ * now, after it was renamed. Returns how many notes changed.
+ */
+export async function renameInbox(app: App, settings: Settings, from: string): Promise<number> {
+	const to = inboxTagOf(settings);
+	let changed = 0;
+	for (const file of app.vault.getMarkdownFiles()) {
+		if (!inScope(file.path, settings) || inboxRenameUpdate(cachedTags(app, file), from, to) === null) continue;
+		await editFrontmatter(app, file, (frontmatter) => {
+			const next = inboxRenameUpdate(frontmatter.tags, from, to);
+			if (next === null) return;
+			frontmatter.tags = next;
+			changed += 1;
+		});
 	}
 	return changed;
 }

@@ -3,6 +3,18 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **An inbox for unfinished notes.** Set the new **Inbox tag**, and every
+  note **Add note** makes starts in your inbox, even when its template
+  already answered every axis. It stays there until you run the new **Finish
+  note** command, from the palette, the note's right-click menu, its title bar
+  pill or a row in the inbox block. Finish note first asks for any answer
+  still missing. Being unfiled stays separate: it still means an axis has no
+  answer, worked out from the tags as before. The inbox block lists the
+  unfinished notes first, in a group of their own. The setting is empty by
+  default, so nothing changes until you set it.
+
 ## 2.2.0
 
 - **Write prompts into notes.** A new setting, off by default. When it's on,

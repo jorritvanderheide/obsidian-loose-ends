@@ -1,6 +1,6 @@
 import { Notice, Plugin, TFile, debounce } from 'obsidian';
 import { addNote, writeStarterTemplate } from './commands/add-note';
-import { fileNote, setAxis } from './commands/file-note';
+import { fileNote, finishNote, setAxis } from './commands/file-note';
 import type { Context } from './context';
 import type { TemplatePrompts } from './core/prompts';
 import { inScope } from './core/scope';
@@ -8,7 +8,7 @@ import { activeAxes, loadSettings, mirrorActive, mirrorKey, type Settings } from
 import { isTemplate } from './core/template';
 import { announceInboxChange, filingDeleted, filingRenamed } from './inbox';
 import { retiredTag } from './core/filing';
-import { syncMirror, sweepMirror } from './mirror';
+import { renameInbox, syncMirror, sweepMirror } from './mirror';
 import { templatePrompts } from './templates';
 import { ghosts, redrawGhosts, writtenPrompts, type GhostSource } from './ui/ghost';
 import { INBOX_BLOCK, InboxBlock } from './ui/inbox-block';
@@ -63,6 +63,12 @@ export default class LooseEndsPlugin extends Plugin {
 			id: 'file-note',
 			name: 'File note',
 			callback: () => void fileNote(this.context()),
+		});
+
+		this.addCommand({
+			id: 'finish-note',
+			name: 'Finish note',
+			callback: () => void finishNote(this.context()),
 		});
 
 		this.addCommand({
@@ -240,10 +246,22 @@ export default class LooseEndsPlugin extends Plugin {
 		if (this.formerTag !== '') this.sweptFor = null;
 	}
 
+	/**
+	 * The settings closed with a different inbox tag than they opened with:
+	 * every note with the old one gets the new one, so the inbox keeps what was
+	 * in it. Turning the inbox off takes nothing off.
+	 */
+	async retireInboxTag(before: string): Promise<void> {
+		const changed = await renameInbox(this.app, this.settings, before);
+		if (changed > 0) new Notice(`Moved ${changed} note${changed === 1 ? '' : 's'} to the new inbox tag.`);
+	}
+
 	/** Check every note in scope. `quiet` for the one on startup. */
 	async sweep(quiet = false): Promise<void> {
 		this.sweptFor = mirrorKey(this.settings);
-		const former = mirrorActive(this.settings) ? this.formerTag : '';
+		// An old unfiled tag that is now the inbox tag stays on: on those notes it
+		// says they're unfinished, which they are, since nobody has finished them.
+		const former = mirrorActive(this.settings) && this.formerTag !== this.settings.inboxTag ? this.formerTag : '';
 		const changed = await sweepMirror(this.app, this.settings, former);
 		// Only the tag this sweep took off: one retired while it ran waits.
 		if (former !== '' && this.formerTag === former) this.formerTag = '';

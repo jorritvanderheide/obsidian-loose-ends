@@ -149,7 +149,8 @@ If you want to work on the plugin:
   else Obsidian offers one.
 - **In the title bar** - A note that is still missing something shows a pill
   in its title bar, named after your unfiled tag, or Unfiled if you have none.
-  Click it to file the note.
+  Click it to file the note. A note in your inbox shows a pill named after
+  your inbox tag instead, and clicking it finishes the note.
 - **Stop halfway** - Close a question, and the answers you already gave are
   kept.
 
@@ -158,7 +159,13 @@ If you want to work on the plugin:
 - **Inbox block** - A list of every note still missing something, on any note
   you like, with what each one is missing on hover.
 - **One-click filing** - File a note straight from its row.
-- **Recently filed** - The notes you filed with File note or a Set command in the last seven days, on this device.
+- **Unfinished notes** - Set an **Inbox tag**, and every note you add starts
+  in your inbox and stays there until you run **Finish note**. That's separate
+  from filing: a note can have all its tags and still not be done. The inbox
+  block lists these notes first, in a group of their own.
+- **Recently filed** - The notes you filed with File note or a Set command in
+  the last seven days, on this device. With an inbox tag it's **Recently
+  finished**, and lists the notes you finished too.
 
 ### 5.4 Staying honest
 
@@ -210,6 +217,17 @@ take the new settings as soon as they arrive, along with the tags this check
 wrote. A device that writes the old tag again before the new settings reach it
 can leave it on some notes, and so can quitting Obsidian with the settings
 still open. Remove it from those by hand.
+
+The inbox tag works the other way round, because no tag can tell whether
+you're done with a note. **Add note** puts it on every note it makes, even when
+the template already answered every axis, and only **Finish note** takes it
+off. Finish note first asks for any answer the note is still missing, so a
+finished note is always filed too. Nothing else adds or removes the inbox tag,
+and you can add or remove it by hand. If you rename it, every note with the old
+one gets the new one when you close the settings. If you empty it, the notes
+keep the tag they have. Give the two tags different names: with `inbox` as
+your unfiled tag, rename that one to `unfiled` first, and the notes that had
+it stay in your inbox.
 
 ### 6.3 Only the exact values count
 
@@ -306,6 +324,8 @@ you already use. You can set your own in Settings → Hotkeys.
   in your notes folder.
 - `Loose Ends: File note` - Asks for each answer the open note is still
   missing.
+- `Loose Ends: Finish note` - Asks for any answer the open note is still
+  missing, then takes it out of your inbox.
 - `Loose Ends: Set <axis>` - Changes one answer on the open note, whether or
   not it already had one. There's one for each axis, named after it.
 - `Loose Ends: Refresh tags` - Checks every note in your notes folder against
@@ -315,7 +335,8 @@ you already use. You can set your own in Settings → Hotkeys.
 **File note** and **Set** are also on the right-click menu of every note in the
 notes folder: **File note** while the note is still missing something, and
 **Set** always. While a note is missing something, **File note** is also the
-pill in its title bar.
+pill in its title bar. A note in your inbox has **Finish note** in its menu
+and its pill instead.
 
 <br/>
 
@@ -328,6 +349,7 @@ pill in its title bar.
 | **Remember the last template** | On | Put the template you picked last at the top of the list. When this is off, `Default` comes first and the rest follow by name. Turn it off if one template is nearly always the right one. |
 | **Write prompts into notes** | Off | Add note keeps each prompt in the new note as the HTML comment it is in the template, so you can read and edit it in source mode. Live preview still shows it faintly while the section is empty, and hides it once you've written there. Rewording a template doesn't change the prompts already in your notes. |
 | **Unfiled tag** | Empty | Loose Ends adds this tag to a note that's still missing an answer, and takes it off once every answer is in. In Tag Along, or another plugin that shows your tags as folders, it becomes a folder of every note still waiting. The inbox block names its first group after it too. Leave it empty if you don't want the tag. |
+| **Inbox tag** | Empty | Add note puts this tag on every note it makes, and Finish note takes it off once you're done with the note. Until then the note is in your inbox: the inbox block lists it, and in Tag Along it's in a folder of unfinished notes. It has to differ from the unfiled tag. Leave it empty if you don't want an inbox. |
 | **Axes** | None | The questions a note has to answer before it counts as filed. Each axis is a top-level tag, like `domain`, with the values it accepts, like `work` and `personal`. Only those exact values count as answers. A tag like `domain/work/project-x` doesn't, unless you add `work/project-x` to the list. The pickers offer your most recent answers first, then the rest in the order you listed them. |
 
 **Refresh tags** is at the bottom of the settings too.
@@ -388,6 +410,9 @@ these:
   when it isn't. After you change **Unfiled tag**, the old one is taken off
   every note in your notes folder when you close the settings, also where you
   typed it yourself.
+- **The inbox tag:** With **Inbox tag** set, put on every note **Add note**
+  makes, and taken off by **Finish note**. After you rename it, every note
+  with the old one gets the new one when you close the settings.
 - **New notes:** **Add note** makes the note you ask for. With **Write prompts
   into notes** on, the template's prompts stay in it as HTML comments.
 
@@ -400,8 +425,8 @@ as a plain list. A comma or space separated string becomes a list, a leading
 
 If the `tags` property holds something that isn't a tag, like a nested list,
 writing it back would lose that entry, so Loose Ends leaves the property as it
-is. The unfiled tag isn't added or taken off there, and **File note** and
-**Set** say why instead of writing your answer.
+is. The unfiled tag and the inbox tag aren't added or taken off there, and
+**File note**, **Finish note** and **Set** say why instead of writing.
 
 ### 11.3 What it stores
 

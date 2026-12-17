@@ -16,6 +16,8 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 	 * place the old tag survives until the tab closes.
 	 */
 	private tagBefore: string | null = null;
+	/** The inbox tag as it was before this visit changed it, or null while it hasn't. */
+	private inboxBefore: string | null = null;
 
 	constructor(
 		app: App,
@@ -57,7 +59,16 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 			{
 				name: 'Unfiled tag',
 				desc: "Loose Ends adds this tag to a note that's still missing an answer, and takes it off once every answer is in. In Tag Along, or another plugin that shows your tags as folders, it becomes a folder of every note still waiting. The inbox block names its first group after it too. Leave it empty if you don't want the tag.",
-				control: { type: 'text', key: 'unfiledTag', placeholder: 'inbox' },
+				control: { type: 'text', key: 'unfiledTag', placeholder: 'unfiled' },
+			},
+			{
+				name: 'Inbox tag',
+				desc: `Add note puts this tag on every note it makes, and Finish note takes it off once you're done with the note. Until then the note is in your inbox: the inbox block lists it, and in Tag Along it's in a folder of unfinished notes. Leave it empty if you don't want an inbox.${
+					settings.inboxTag !== '' && settings.inboxTag === settings.unfiledTag
+						? ' It has to differ from the unfiled tag, so there is no inbox until you change one of them.'
+						: ''
+				}`,
+				control: { type: 'text', key: 'inboxTag', placeholder: 'inbox' },
 			},
 			{
 				type: 'page',
@@ -136,6 +147,8 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 		const changed = [...this.namespaceFields.values()].map((apply) => apply()).some(Boolean);
 		if (this.tagBefore !== null) this.plugin.retireTag(this.tagBefore);
 		this.tagBefore = null;
+		if (this.inboxBefore !== null && this.inboxBefore !== this.plugin.settings.inboxTag) void this.plugin.retireInboxTag(this.inboxBefore);
+		this.inboxBefore = null;
 		super.hide();
 		void (changed ? this.plugin.saveSettings() : Promise.resolve()).then(() => this.plugin.sweepIfChanged());
 	}
@@ -150,6 +163,9 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 		else if (key === 'unfiledTag') {
 			this.tagBefore ??= settings.unfiledTag;
 			settings.unfiledTag = bareTag(text);
+		} else if (key === 'inboxTag') {
+			this.inboxBefore ??= settings.inboxTag;
+			settings.inboxTag = bareTag(text);
 		}
 		await this.plugin.saveSettings();
 	}

@@ -13,6 +13,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `promptsInNotes` | `false` | Add note keeps the template's prompts in the note, as comments. |
 | `axes` | `[]` | `{ namespace, values }` for each axis. |
 | `unfiledTag` | `''` | The mirror tag. Empty writes none. |
+| `inboxTag` | `''` | The tag of unfinished notes, put on by Add note and taken off by Finish note. Empty, or equal to `unfiledTag`, means no inbox (`inboxActive`). |
 
 ## Loading
 

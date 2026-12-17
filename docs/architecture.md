@@ -86,6 +86,17 @@ do, and the tag would only come off in a second write from the listener.
 Whether the note is filed now is read off the tags that were written, for the
 same reason.
 
+### The inbox tag
+
+The inbox tag is outside the loop. Nothing listens for it: **Add note** writes
+it with the mirror in one write (`startNote` in `mirror.ts`), and **Finish
+note** takes it off in its own write (`finishTag`), after asking for any missing
+answer through the same `answer` path as File note. The listener's
+`mirrorIsCurrent` only looks at the unfiled tag, so these writes don't set it
+off, and its own writes pass the inbox tag through. Renaming it moves it on
+every note in scope when the settings close (`renameInbox`). The decisions are
+in `core/finishing.ts`.
+
 ## Scope
 
 `inScope` in `core/scope.ts` decides whether a note belongs to the plugin: it's

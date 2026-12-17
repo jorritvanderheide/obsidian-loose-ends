@@ -9,6 +9,8 @@ import {
 	recentlyFiled,
 	rowsShown,
 	unfiledNotes,
+	unfinishedLabel,
+	unfinishedNotes,
 	withFiling,
 	withoutFiling,
 	withRename,
@@ -49,8 +51,46 @@ describe('unfiledNotes', () => {
 	});
 });
 
+describe('the inbox and unfiled lists together', () => {
+	const notes = [
+		note('Started', ['inbox', 'source/own'], 3),
+		note('Started, untagged', ['inbox'], 2),
+		note('Untagged', [], 1),
+		note('Done', ['domain/phd', 'source/ai'], 4),
+	];
+
+	it('lists the notes in the inbox, newest first, with the answers they still owe', () => {
+		const inbox = unfinishedNotes(notes, axes, 'inbox');
+		expect(inbox.map((entry) => entry.note.title)).toEqual(['Started', 'Started, untagged']);
+		expect(inbox[0]?.missing.map((axis) => axis.namespace)).toEqual(['domain']);
+	});
+
+	// A note in the inbox is listed there with what it owes, never twice.
+	it('leaves the notes in the inbox out of the unfiled list', () => {
+		expect(unfiledNotes(notes, axes, 'inbox').map((entry) => entry.note.title)).toEqual(['Untagged']);
+	});
+
+	it('has no inbox without an inbox tag, and the unfiled list as before', () => {
+		expect(unfinishedNotes(notes, axes, '')).toEqual([]);
+		expect(unfiledNotes(notes, axes).map((entry) => entry.note.title)).toEqual(['Started', 'Started, untagged', 'Untagged']);
+	});
+
+	it('says what a note in the inbox still needs', () => {
+		expect(unfinishedLabel([])).toBe('Finish it once you are done with it');
+		expect(unfinishedLabel([source])).toBe('Still missing source, then finish it');
+	});
+});
+
 describe('recentlyFiled', () => {
 	const filed = note('Filed', ['domain/phd', 'source/ai']);
+
+	// Filed, but back in the inbox, so listed there instead.
+	it('leaves out a note that is in the inbox', () => {
+		const started = note('Started', ['domain/phd', 'inbox', 'source/ai']);
+		const log = [{ path: started.path, at: NOW - 1000 }];
+		expect(recentlyFiled([started], axes, log, NOW, 'inbox')).toEqual([]);
+		expect(recentlyFiled([started], axes, log, NOW)).toHaveLength(1);
+	});
 
 	it('lists logged notes that are filed, most recent first', () => {
 		const other = note('Other', ['domain/vault', 'source/own']);

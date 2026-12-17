@@ -5,14 +5,15 @@
 
 import { Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
-import { answerUpdate, filedBy, filedNotice, missingAxes } from '../core/filing';
-import { activeAxes } from '../core/settings';
+import { answerUpdate, filedBy, filedNotice, isFiled, missingAxes } from '../core/filing';
+import { isUnfinished } from '../core/finishing';
+import { activeAxes, inboxTagOf } from '../core/settings';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
 import { canRewriteTags, readTags } from '../core/tags';
 import { cachedTags, editFrontmatter } from '../frontmatter';
 import { questionFor, type Axis } from '../core/vocabulary';
 import { logFiling } from '../inbox';
-import { activeNote } from '../mirror';
+import { activeNote, finishTag } from '../mirror';
 import { choose } from '../ui/choose';
 
 /**
@@ -97,25 +98,68 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 		return;
 	}
 
-	let tags = readTags(cachedTags(context.app, file));
-	const missing = missingAxes(axes, tags);
-	if (missing.length === 0) {
+	if (missingAxes(axes, readTags(cachedTags(context.app, file))).length === 0) {
 		new Notice('This note is already filed.');
 		return;
 	}
+	const tags = await askMissing(context, file);
+	const notice = filedNotice(axes, tags);
+	if (notice !== null) new Notice(notice);
+}
 
-	// Stopping on a dismissed question keeps what was already answered: half an
-	// answer is still progress, and re-asking it would be the annoying half.
-	// Each answer is read off what was written. The cache only catches up a
-	// moment later, and read from it the note would still look unfiled.
-	for (const axis of missing) {
+/**
+ * Ask for every answer the note still owes, in order, and return its tags as
+ * written. A dismissed question stops there and keeps what was already
+ * answered: half an answer is still progress, and re-asking it would be the
+ * annoying half. Each answer is read off what was written, because the cache
+ * only catches up a moment later, and read from it the note would still look
+ * unfiled.
+ */
+export async function askMissing(context: Context, file: TFile): Promise<string[]> {
+	let tags = readTags(cachedTags(context.app, file));
+	for (const axis of missingAxes(activeAxes(context.settings), tags)) {
 		const written = await answer(context, file, axis);
 		if (written === null) break;
 		tags = written;
 	}
+	return tags;
+}
 
-	const notice = filedNotice(axes, tags);
-	if (notice !== null) new Notice(notice);
+/**
+ * Finish a note, the one given or the one open: ask for any answer it still
+ * owes, then take it out of the inbox. One step for "I'm done with this note".
+ * A dismissed question leaves it in the inbox, with what was answered kept.
+ */
+export async function finishNote(context: Context, target?: TFile): Promise<void> {
+	const { settings } = context;
+	const inboxTag = inboxTagOf(settings);
+	if (inboxTag === '') {
+		new Notice(
+			settings.inboxTag === ''
+				? 'Loose Ends has no inbox yet. Set Settings → Loose Ends → Inbox tag to keep unfinished notes in it.'
+				: "Loose Ends' inbox tag is the same as its unfiled tag, so there's no inbox. Give one of them another name in the settings.",
+		);
+		return;
+	}
+	const file = target ?? activeNote(context.app, settings);
+	if (file === null) {
+		noNoteNotice(context);
+		return;
+	}
+	if (!isUnfinished(readTags(cachedTags(context.app, file)), inboxTag)) {
+		new Notice("This note isn't in the inbox.");
+		return;
+	}
+
+	const axes = activeAxes(settings);
+	const tags = await askMissing(context, file);
+	if (!isFiled(axes, tags)) return;
+	if (await finishTag(context.app, file, settings)) {
+		logFiling(context.app, file.path);
+		new Notice('Finished.');
+	} else {
+		new Notice(UNREADABLE_TAGS);
+	}
 }
 
 /** Change one axis on a note, the one given or the one open, whether or not it was already answered. */
