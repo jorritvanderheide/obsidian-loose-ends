@@ -5,7 +5,8 @@
 
 import { Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
-import { answerUpdate, filedBy, filedNotice, isFiled, missingAxes } from '../core/filing';
+import { answerUpdate, filedBy, filedNotice, missingAxes } from '../core/filing';
+import { finishedNotice } from '../core/inbox';
 import { isUnfinished } from '../core/finishing';
 import { activeAxes, inboxTagOf } from '../core/settings';
 import { byRecent, readRecent, rememberPick } from '../core/recent';
@@ -126,9 +127,10 @@ export async function askMissing(context: Context, file: TFile): Promise<string[
 }
 
 /**
- * Finish a note, the one given or the one open: ask for any answer it still
- * owes, then take it out of the inbox. One step for "I'm done with this note".
- * A dismissed question leaves it in the inbox, with what was answered kept.
+ * Finish a note, the one given or the one open: take it out of the inbox. It
+ * asks nothing, because finishing is about the content and filing about the
+ * tags: a note can be finished before it's filed, and then filing is what it
+ * still owes, which the notice says.
  */
 export async function finishNote(context: Context, target?: TFile): Promise<void> {
 	const { settings } = context;
@@ -151,15 +153,13 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
 		return;
 	}
 
-	const axes = activeAxes(settings);
-	const tags = await askMissing(context, file);
-	if (!isFiled(axes, tags)) return;
-	if (await finishTag(context.app, file, settings)) {
-		logFiling(context.app, file.path);
-		new Notice('Finished.');
-	} else {
+	if (!(await finishTag(context.app, file, settings))) {
 		new Notice(UNREADABLE_TAGS);
+		return;
 	}
+	logFiling(context.app, file.path);
+	const missing = missingAxes(activeAxes(settings), readTags(cachedTags(context.app, file)));
+	new Notice(finishedNotice(missing));
 }
 
 /** Change one axis on a note, the one given or the one open, whether or not it was already answered. */

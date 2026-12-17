@@ -128,31 +128,30 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 	};
 
 	// By next step, so a note moves down the block as you work on it: first
-	// what still owes an answer, a capture in the inbox included, then the
-	// filed notes you haven't finished.
+	// what you haven't finished, then the finished notes still owing an answer.
+	if (inboxTag !== '') {
+		list(
+			'inbox',
+			unfinished,
+			{ label: inboxLabel(inboxTag), icon: 'inbox', hint: "Notes you haven't finished yet." },
+			({ missing }) => ({
+				tooltip: nextLabel(missing, true),
+				icon: 'check',
+				action: 'Finish note',
+				run: (file) => void finishNote(context, file),
+			}),
+		);
+	}
 	if (axes.length > 0) {
 		list(
 			'unfiled',
 			unfiled,
 			{ label: inboxLabel(settings.unfiledTag), icon: inboxTag === '' ? 'inbox' : 'tag', hint: 'Notes still missing an answer.' },
-			({ missing, unfinished }) => ({
-				tooltip: nextLabel(missing, unfinished),
+			({ missing }) => ({
+				tooltip: nextLabel(missing, false),
 				icon: 'tag',
 				action: 'File note',
 				run: (file) => void fileNote(context, file),
-			}),
-		);
-	}
-	if (inboxTag !== '') {
-		list(
-			'inbox',
-			unfinished.map((note) => ({ note })),
-			{ label: inboxLabel(inboxTag), icon: 'inbox', hint: "Filed notes you haven't finished yet." },
-			() => ({
-				tooltip: nextLabel([], true),
-				icon: 'check',
-				action: 'Finish note',
-				run: (file) => void finishNote(context, file),
 			}),
 		);
 	}

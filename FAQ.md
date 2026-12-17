@@ -119,8 +119,8 @@ A note is unfiled while an axis has no answer on it, and Loose Ends works that
 out from its tags. A note is in your inbox until you say you're done with it,
 with **Finish note**, which no tag can tell. So a note can have every tag and
 still be in your inbox, and the inbox is only there if you set an **Inbox
-tag**. Finish note asks for any missing answer first, so a finished note is
-always filed.
+tag**. Finish note asks nothing: a finished note that's still missing an
+answer moves on to your unfiled notes, and File note is its next step.
 
 ### "Loose Ends has no inbox yet."
 

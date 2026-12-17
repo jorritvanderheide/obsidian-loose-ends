@@ -149,9 +149,9 @@ If you want to work on the plugin:
   else Obsidian offers one.
 - **In the title bar** - A note that is still missing something shows a pill
   in its title bar, named after your unfiled tag, or Unfiled if you have none.
-  Click it to file the note. Once it's filed, a note in your inbox shows a pill
-  named after your inbox tag instead, and clicking that finishes the note.
-  Filing comes first, because it's one quick question.
+  Click it to file the note. A note in your inbox shows a pill named after
+  your inbox tag instead, and clicking that finishes the note. Finishing comes
+  first: once you're done with the content, you file the note.
 - **Stop halfway** - Close a question, and the answers you already gave are
   kept.
 
@@ -163,9 +163,8 @@ If you want to work on the plugin:
 - **Unfinished notes** - Set an **Inbox tag**, and every note you add starts
   in your inbox and stays there until you run **Finish note**. That's separate
   from filing: a note can have all its tags and still not be done. The inbox
-  block lists notes by their next step: first the ones still missing an
-  answer, then the filed notes in your inbox, so a note moves down as you
-  work on it.
+  block lists notes by their next step: first your inbox, then the finished
+  notes still missing an answer, so a note moves down as you work on it.
 - **Recently filed** - The notes you filed with File note or a Set command in
   the last seven days, on this device. With an inbox tag it's **Recently
   finished**, and lists the notes you finished too.
@@ -224,8 +223,8 @@ still open. Remove it from those by hand.
 The inbox tag works the other way round, because no tag can tell whether
 you're done with a note. **Add note** puts it on every note it makes, even when
 the template already answered every axis, and only **Finish note** takes it
-off. Finish note first asks for any answer the note is still missing, so a
-finished note is always filed too. Nothing else adds or removes the inbox tag,
+off. Finish note asks nothing: a finished note that's still missing an answer
+is unfiled, and you file it next. Nothing else adds or removes the inbox tag,
 and you can add or remove it by hand. If you rename it, every note with the old
 one gets the new one when you close the settings. If you empty it, the notes
 keep the tag they have. Give the two tags different names: with `inbox` as
@@ -327,8 +326,8 @@ you already use. You can set your own in Settings → Hotkeys.
   in your notes folder.
 - `Loose Ends: File note` - Asks for each answer the open note is still
   missing.
-- `Loose Ends: Finish note` - Asks for any answer the open note is still
-  missing, then takes it out of your inbox.
+- `Loose Ends: Finish note` - Takes the open note out of your inbox, and
+  says what filing it still takes, if anything.
 - `Loose Ends: Set <axis>` - Changes one answer on the open note, whether or
   not it already had one. There's one for each axis, named after it.
 - `Loose Ends: Refresh tags` - Checks every note in your notes folder against
@@ -338,9 +337,9 @@ you already use. You can set your own in Settings → Hotkeys.
 **File note** and **Set** are also on the right-click menu of every note in the
 notes folder: **File note** while the note is still missing something, and
 **Set** always. While a note is missing something, **File note** is also the
-pill in its title bar. A note in your inbox also has **Finish note** in its
-menu, which asks for any missing answer first, and once it's filed **Finish
-note** is its pill.
+pill in its title bar. A note in your inbox has **Finish note** in its menu,
+above File note when it's also missing something, and **Finish note** is its
+pill until it's finished.
 
 <br/>
 

@@ -9,6 +9,7 @@ import {
 	recentlyFiled,
 	rowsShown,
 	unfiledNotes,
+	finishedNotice,
 	nextLabel,
 	unfinishedNotes,
 	withFiling,
@@ -59,27 +60,32 @@ describe('the inbox and unfiled lists together', () => {
 		note('Done', ['domain/phd', 'source/ai'], 4),
 	];
 
-	// Filing comes first: a capture in the inbox is listed as unfiled until it's filed.
-	it('lists a note owing an answer as unfiled, whether or not it is in the inbox', () => {
-		const unfiled = unfiledNotes(notes, axes, 'inbox');
-		expect(unfiled.map((entry) => [entry.note.title, entry.unfinished])).toEqual([
-			['Captured', true],
-			['Untagged', false],
-		]);
+	// Finishing comes first: a capture is in the inbox until it's finished, whatever it owes.
+	it('lists every note in the inbox, newest first, with the answers it will owe', () => {
+		const inbox = unfinishedNotes(notes, axes, 'inbox');
+		expect(inbox.map((entry) => entry.note.title)).toEqual(['Started', 'Captured']);
+		expect(inbox[1]?.missing.map((axis) => axis.namespace)).toEqual(['domain', 'source']);
 	});
 
-	it('lists in the inbox only the filed notes you have not finished', () => {
-		expect(unfinishedNotes(notes, axes, 'inbox').map((entry) => entry.title)).toEqual(['Started']);
+	// A note is listed once: in the inbox until it's finished, then as unfiled if it owes an answer.
+	it('leaves the notes in the inbox out of the unfiled list', () => {
+		expect(unfiledNotes(notes, axes, 'inbox').map((entry) => entry.note.title)).toEqual(['Untagged']);
 	});
 
-	it('has no inbox without an inbox tag', () => {
+	it('has no inbox without an inbox tag, and the unfiled list as before', () => {
 		expect(unfinishedNotes(notes, axes, '')).toEqual([]);
+		expect(unfiledNotes(notes, axes).map((entry) => entry.note.title)).toEqual(['Captured', 'Untagged']);
 	});
 
 	it('says what a note needs next', () => {
 		expect(nextLabel([], true)).toBe('Finish it once you are done with it');
-		expect(nextLabel([source], true)).toBe('Still missing source. It stays in your inbox until you finish it');
+		expect(nextLabel([source], true)).toBe('Finish it once you are done with it, then file it. Still missing source');
 		expect(nextLabel([source], false)).toBe('Still missing source');
+	});
+
+	it('says what filing a finished note still takes', () => {
+		expect(finishedNotice([])).toBe('Finished.');
+		expect(finishedNotice([source])).toBe('Finished. Still missing source.');
 	});
 });
 

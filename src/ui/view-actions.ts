@@ -1,7 +1,7 @@
 // A pill in a note's own title bar, beside the editor mode toggle, naming the
-// note's next step: File note while an answer is missing, then Finish note
-// while it waits in the inbox. Filing first, because it is one quick question
-// and a finished note is always filed.
+// note's next step: Finish note while it waits in the inbox, then File note
+// while an answer is missing. Finishing first: it is about the content, and
+// you file a note once you know what it is.
 //
 // The inbox block is where you go to work through them; this is for the note
 // you already have open, so it is one click where your hand already is.
@@ -62,7 +62,7 @@ function decorateOne(context: Context, view: MarkdownView): void {
 		const current = view.file;
 		if (!current || !inScope(current.path, context.settings)) return;
 		const now = readTags(cachedTags(context.app, current));
-		if (isFiled(activeAxes(context.settings), now) && isUnfinished(now, inboxTagOf(context.settings))) void finishNote(context, current);
+		if (isUnfinished(now, inboxTagOf(context.settings))) void finishNote(context, current);
 		else void fileNote(context, current);
 	});
 	pill.addClass(PILL);
@@ -72,9 +72,8 @@ function decorateOne(context: Context, view: MarkdownView): void {
 	// Drawn again only when what it says changed: this runs after every
 	// change to any note, and rebuilding it makes a tooltip being read blink.
 	const missing = missingAxes(axes, tags);
-	const filing = missing.length > 0;
-	const label = filing ? inboxLabel(settings.unfiledTag) : inboxLabel(inboxTag);
-	const hint = `${filing ? 'File note' : 'Finish note'}. ${nextLabel(missing, unfinished)}.`;
+	const label = unfinished ? inboxLabel(inboxTag) : inboxLabel(settings.unfiledTag);
+	const hint = `${unfinished ? 'Finish note' : 'File note'}. ${nextLabel(missing, unfinished)}.`;
 	if (pill.dataset.label === label && pill.getAttribute('aria-label') === hint) return;
 	pill.dataset.label = label;
 	pill.empty();
