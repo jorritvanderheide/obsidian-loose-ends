@@ -91,6 +91,8 @@ wrote. The details are in [Templates](templates.md).
   it. With **Write prompts into notes** on, the comment right under a template
   heading that has a prompt is read as that heading's prompt and never counts as written, so
   changing that rule changes what notes already carrying comments look like.
+  The same goes for the comment under the title of a note whose template has
+  no other heading, which is recognised by its words.
 - **The inbox block** is a `loose-ends` code block (`INBOX_BLOCK`). Its name
   can't change. What's inside it is ignored today, so an option added later
   needs an empty block to keep meaning what it means now.

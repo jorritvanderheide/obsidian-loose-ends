@@ -104,4 +104,11 @@ A note keeps no record of which template it came from, because that would be a
 second copy of something the note already shows. Instead, a note belongs to the
 template whose every heading it has, and to the one with the most headings when
 several fit. A template with no heading besides the title is recognised by
-nothing, so its prompts are never drawn.
+nothing, so its prompts are never drawn from the template.
+
+With **Write prompts into notes** on, the note carries the prompt itself, and
+`titleComment` recognises it by its words: the comment right under the first
+heading of the title's level, when it says exactly what a template without
+other headings asks under its title. Any comment under a title would be too
+wide a rule, because it would hide a comment somebody wrote themselves. A
+comment reworded in the note is shown as the text it is.

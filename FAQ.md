@@ -190,7 +190,8 @@ Loose Ends tells which template a note came from by its headings. Check these:
 
 - **Does the template have a heading besides the title?** If a template only
   has a title heading, there's nothing to tell it by, and its prompts won't
-  show.
+  show. With **Write prompts into notes** on, the prompt under the title does
+  show, as long as the comment in the note still says what the template says.
 - **Is the comment right under the heading, on its own lines?** A comment with
   text after it on the same line isn't a prompt.
 - **Is something already written under the heading?** The prompt disappears as

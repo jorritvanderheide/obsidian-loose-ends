@@ -311,7 +311,9 @@ notes show as plain comments.
 
 Loose Ends tells which template a note came from by its headings. If a template
 has no heading besides its title, there's nothing to tell it by, and its prompts
-won't show.
+won't show. With **Write prompts into notes** on, the prompt under the title of
+such a note does show, because the note carries it. Reword that comment in the
+note and it shows as a plain comment.
 
 <!-- SCREENSHOT images/prompts.png: a note made from the Meeting template, with a line written under Preparation and faint prompts under the empty Discussed and Agreed headings. -->
 

@@ -244,6 +244,39 @@ describe('noteComments', () => {
 	it('finds nothing in a note no template fits', () => {
 		expect(noteComments(['# X', '', '<!-- iets -->', ''].join('\n'), templates)).toEqual([]);
 	});
+
+	describe('under the title of a note whose template has no other heading', () => {
+		const IDEA = ['# {{title}}', '', '<!-- One idea, in your own words. -->', '', '{{cursor}}', ''].join('\n');
+		const withIdea = [...templates, readPrompts(IDEA)];
+
+		it('finds the prompt the template wrote there, by its words', () => {
+			expect(noteComments(kept(IDEA, 'A seal says where, not whether'), withIdea)).toEqual([
+				{ start: 2, end: 2, text: 'One idea, in your own words.', written: false, blankAfter: true, blankBefore: true },
+			]);
+		});
+
+		it('counts the section as written once something is under it', () => {
+			const note = ['# A seal', '', '<!-- One idea, in your own words. -->', '', 'It names an origin.', ''].join('\n');
+			expect(noteComments(note, withIdea).map(({ text, written }) => ({ text, written }))).toEqual([
+				{ text: 'One idea, in your own words.', written: true },
+			]);
+		});
+
+		it("leaves a comment alone that isn't the template's, word for word", () => {
+			const note = ['# A seal', '', '<!-- Check this with Hanna. -->', '', 'It names an origin.', ''].join('\n');
+			expect(noteComments(note, withIdea)).toEqual([]);
+		});
+
+		it('leaves a comment alone that is not the first thing under the title', () => {
+			const note = ['# A seal', '', 'It names an origin.', '', '<!-- One idea, in your own words. -->', ''].join('\n');
+			expect(noteComments(note, withIdea)).toEqual([]);
+		});
+
+		it('finds nothing when the template asks nothing under its title', () => {
+			const plain = readPrompts(['# {{title}}', '', '{{cursor}}', ''].join('\n'));
+			expect(noteComments(['# X', '', '<!-- iets -->', ''].join('\n'), [plain])).toEqual([]);
+		});
+	});
 });
 
 describe('titleHeading', () => {

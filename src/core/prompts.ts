@@ -230,12 +230,16 @@ export interface NoteComment {
  * while its section is empty and hides it once something is written there.
  * The comment itself never counts as written. A comment under a heading the
  * template asks nothing under is somebody's own, and is left alone.
+ *
+ * A template with no heading besides its title is recognised by nothing
+ * (`templateOf`), so the prompt it wrote under a note's title is recognised by
+ * its own words instead (`titleComment`).
  */
 export function noteComments(note: string, templates: readonly TemplatePrompts[]): NoteComment[] {
 	const lines = note.split('\n');
 	const headings = headingsIn(lines);
 	const template = templateOf(headings, templates);
-	if (template === null) return [];
+	if (template === null) return titleComment(lines, headings, templates);
 
 	const own = new Set(template.sections.map((section) => section.text.toLowerCase()));
 	const asked: (Heading | undefined)[] = template.sections
@@ -252,16 +256,47 @@ export function noteComments(note: string, templates: readonly TemplatePrompts[]
 		const comment = promptUnder(lines, heading.line);
 		if (comment === null || found.has(comment.start)) continue;
 		const ends: EndsSection = (level, text) => level <= heading.level || own.has(text.toLowerCase());
-		found.set(comment.start, {
-			start: comment.start,
-			end: comment.end,
-			text: comment.text,
-			written: !onlyBlanksAfter(lines, comment.end, ends),
-			blankAfter: comment.end + 1 < lines.length && lines[comment.end + 1]?.trim() === '',
-			blankBefore: comment.start - 1 > heading.line && lines[comment.start - 1]?.trim() === '',
-		});
+		found.set(comment.start, describeComment(lines, heading, comment, ends));
 	}
 	return [...found.values()].sort((a, b) => a.start - b.start);
+}
+
+/** A comment under a heading as live preview needs it. */
+function describeComment(lines: readonly string[], heading: Heading, comment: Comment, ends: EndsSection): NoteComment {
+	return {
+		start: comment.start,
+		end: comment.end,
+		text: comment.text,
+		written: !onlyBlanksAfter(lines, comment.end, ends),
+		blankAfter: comment.end + 1 < lines.length && lines[comment.end + 1]?.trim() === '',
+		blankBefore: comment.start - 1 > heading.line && lines[comment.start - 1]?.trim() === '',
+	};
+}
+
+/**
+ * The title prompt of a note no template fits, when a template with no heading
+ * besides its title wrote it there.
+ *
+ * Nothing in such a note says which template made it, and taking any comment
+ * under a title for a prompt would hide a comment somebody wrote themselves.
+ * So the comment has to say, word for word, what one of those templates asks
+ * under its title. The cost: reword it in the note and it is your own comment
+ * again, shown as the text it is.
+ */
+function titleComment(
+	lines: readonly string[],
+	headings: readonly Heading[],
+	templates: readonly TemplatePrompts[],
+): NoteComment[] {
+	for (const { title, sections } of templates) {
+		if (sections.length > 0 || title === null || title.prompt === null) continue;
+		const heading = headings.find((found) => found.level === title.level);
+		if (heading === undefined) continue;
+		const comment = promptUnder(lines, heading.line);
+		if (comment === null || comment.text !== title.prompt) continue;
+		return [describeComment(lines, heading, comment, (level) => level <= heading.level)];
+	}
+	return [];
 }
 
 /**

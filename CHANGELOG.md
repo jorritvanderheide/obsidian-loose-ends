@@ -3,6 +3,14 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **A prompt under a note's title is drawn as a prompt.** With **Write prompts
+  into notes** on, a template with no heading besides its title, like a plain
+  idea note, left its prompt in the new note as a raw comment in live preview.
+  It's now shown faintly while nothing is written under the title, and hidden
+  after, like the prompts under other headings.
+
 ## 2.3.0
 
 - **An inbox for unfinished notes.** Set the new **Inbox tag**, and every
