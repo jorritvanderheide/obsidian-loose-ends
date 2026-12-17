@@ -3,7 +3,7 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.2.0
 
 - **Write prompts into notes.** A new setting, off by default. When it's on,
   Add note keeps each prompt in the new note as the HTML comment it is in the
