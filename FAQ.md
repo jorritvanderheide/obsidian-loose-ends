@@ -85,7 +85,7 @@ note.
 **File note** and the **Set** commands work on the note you have open, and
 there wasn't one. Open a note in your notes folder and run the command again.
 To file a note without opening it, right-click it in the file explorer, or use
-the tag button on its row in the inbox block.
+the **File note** button on its row in the inbox block.
 
 ### "Loose Ends didn't change this note's tags, because its tags property holds something that isn't a tag, like a nested list. …"
 

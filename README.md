@@ -62,7 +62,7 @@ set it up and file your first note:
    ````
 
    It lists every note that's still missing something, newest first.
-5. **File it.** Click the tag button on a row, or run **File note** in the note
+5. **File it.** Click the **File note** button on a row, or run **File note** in the note
    itself. Loose Ends asks *Which domain?* and *Which source?*, and once you've
    answered both, the `inbox` tag is gone and the note moves to **Recently
    filed**.

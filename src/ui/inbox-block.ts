@@ -9,6 +9,7 @@ import { MarkdownRenderChild, MarkdownView, Menu, debounce, setIcon, type App, t
 import { fileNote, finishNote } from '../commands/file-note';
 import type { Context } from '../context';
 import {
+	UNFILED_ICON,
 	filedLabel,
 	inboxLabel,
 	recentlyFiled,
@@ -146,10 +147,10 @@ function renderInbox(root: HTMLElement, context: Context, host: string): void {
 		list(
 			'unfiled',
 			unfiled,
-			{ label: inboxLabel(settings.unfiledTag), icon: inboxTag === '' ? 'inbox' : 'tag', hint: 'Notes still missing an answer.' },
+			{ label: inboxLabel(settings.unfiledTag), icon: UNFILED_ICON, hint: 'Notes still missing an answer.' },
 			({ missing }) => ({
 				tooltip: nextLabel(missing, false),
-				icon: 'tag',
+				icon: UNFILED_ICON,
 				action: 'File note',
 				run: (file) => void fileNote(context, file),
 			}),

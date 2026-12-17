@@ -24,6 +24,10 @@ breaking is in [Compatibility](docs/compatibility.md).
 - **Put back in inbox.** A finished note has this in its right-click menu. It
   puts your inbox tag on the note again, for a note you finished too soon.
 
+- **Unfiled has one icon.** The Unfiled list in the inbox block, and **File
+  note** on a row, in a note's menu and in the title bar, all show the
+  archive with a cross. Recently filed keeps the plain archive.
+
 ## 2.3.0
 
 - **An inbox for unfinished notes.** Set the new **Inbox tag**, and every

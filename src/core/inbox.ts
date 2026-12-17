@@ -27,6 +27,13 @@ export interface Filing {
 	at: number;
 }
 
+/**
+ * The icon for unfiled, wherever it shows: the Unfiled list, File note on a
+ * row, in a note's menu and in the title bar pill. The archive with a cross,
+ * beside the plain archive of Recently filed.
+ */
+export const UNFILED_ICON = 'archive-x';
+
 /** How long a filed note stays under Recently filed. */
 export const RECENT_FOR = 7 * 24 * 60 * 60 * 1000;
 

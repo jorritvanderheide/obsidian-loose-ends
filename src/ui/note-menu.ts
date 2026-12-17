@@ -6,6 +6,7 @@ import { fileNote, finishNote, putBack, setAxis } from '../commands/file-note';
 import type { Context } from '../context';
 import { isFiled } from '../core/filing';
 import { canPutBack, isUnfinished } from '../core/finishing';
+import { UNFILED_ICON } from '../core/inbox';
 import { activeAxes, inboxTagOf } from '../core/settings';
 import { readTags } from '../core/tags';
 import { cachedTags } from '../frontmatter';
@@ -41,7 +42,7 @@ export function addFilingItems(menu: Menu, context: Context, file: TFile): void 
 		menu.addItem((item) =>
 			item
 				.setTitle('File note')
-				.setIcon('tag')
+				.setIcon(UNFILED_ICON)
 				.onClick(() => void fileNote(context, file)),
 		);
 	}

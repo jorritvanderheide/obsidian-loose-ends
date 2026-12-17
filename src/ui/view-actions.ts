@@ -17,7 +17,7 @@ import { fileNote, finishNote } from '../commands/file-note';
 import type { Context } from '../context';
 import { isFiled, missingAxes } from '../core/filing';
 import { isUnfinished } from '../core/finishing';
-import { nextLabel } from '../core/inbox';
+import { UNFILED_ICON, nextLabel } from '../core/inbox';
 import { inScope } from '../core/scope';
 import { activeAxes, inboxTagOf } from '../core/settings';
 import { readTags } from '../core/tags';
@@ -78,7 +78,7 @@ function decorateOne(context: Context, view: MarkdownView): void {
 	const missing = missingAxes(axes, tags);
 	// The inbox block's own icon for each step, so the two read as one.
 	const label = unfinished ? 'Finish note' : 'File note';
-	const icon = unfinished ? 'check' : 'tag';
+	const icon = unfinished ? 'check' : UNFILED_ICON;
 	const hint = `${nextLabel(missing, unfinished)}.`;
 	if (pill.dataset.label === label && pill.getAttribute('aria-label') === hint) return;
 	pill.dataset.label = label;
