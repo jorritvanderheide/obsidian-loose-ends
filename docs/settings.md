@@ -11,7 +11,8 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `templateFolder` | `'Templates'` | Where templates are read from. |
 | `rememberTemplate` | `true` | Offer the last picked template first. |
 | `promptsInNotes` | `false` | Add note keeps the template's prompts in the note, as comments. |
-| `closeWhenFiled` | `false` | File note closes the note's tab once it is filed and not in the inbox (`closesWhenFiled`). |
+| `closeWhenFiled` | `false` | File note and Finish note close the note's tab once it is filed and not in the inbox (`closesWhenFiled`). |
+| `editInbox` | `false` | A note in the inbox opens in editing, whatever the vault's default view (`opensForEditing`). |
 | `axes` | `[]` | `{ namespace, values }` for each axis. |
 | `unfiledTag` | `''` | The mirror tag. Empty writes none. |
 | `inboxTag` | `''` | The tag of unfinished notes, put on by Add note and by Put back in inbox, and taken off by Finish note. Empty, or equal to `unfiledTag`, means no inbox (`inboxActive`). |
@@ -66,7 +67,8 @@ Settings are addresses, not opinions: a folder, a tag, the values an axis takes.
 A preference is allowed when it only changes how a picker offers things, or
 what happens to a note's tab, never what is written or when a note counts as
 filed, and its default is how the plugin behaved without it. **Remember the
-last template** and **Close a note once it's filed** are the two examples.
+last template**, **Close a note once it's done** and **Open inbox notes for
+editing** are the examples.
 **Write prompts into notes** is the one exception to "never what is written":
 it writes the template's own comments as they are, and off is how the plugin
 behaved without it.

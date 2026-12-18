@@ -44,10 +44,16 @@ export interface Settings {
 	 */
 	promptsInNotes: boolean;
 	/**
-	 * Whether File note closes the note once nothing is left to do with it:
-	 * every answer in, and not waiting in the inbox. Off leaves it open.
+	 * Whether File note and Finish note close the note once nothing is left to
+	 * do with it: every answer in, and not waiting in the inbox. Off leaves it
+	 * open.
 	 */
 	closeWhenFiled: boolean;
+	/**
+	 * Whether a note in the inbox opens in editing, whatever the vault's default
+	 * view is. Off leaves the view to Obsidian.
+	 */
+	editInbox: boolean;
 	/** The axes a note must answer before it counts as filed. */
 	axes: Axis[];
 	/**
@@ -75,6 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	rememberTemplate: true,
 	promptsInNotes: false,
 	closeWhenFiled: false,
+	editInbox: false,
 	axes: [],
 	unfiledTag: '',
 	inboxTag: '',
@@ -119,6 +126,7 @@ export function loadSettings(data: unknown): Settings {
 			typeof raw.rememberTemplate === 'boolean' ? raw.rememberTemplate : DEFAULT_SETTINGS.rememberTemplate,
 		promptsInNotes: typeof raw.promptsInNotes === 'boolean' ? raw.promptsInNotes : DEFAULT_SETTINGS.promptsInNotes,
 		closeWhenFiled: typeof raw.closeWhenFiled === 'boolean' ? raw.closeWhenFiled : DEFAULT_SETTINGS.closeWhenFiled,
+		editInbox: typeof raw.editInbox === 'boolean' ? raw.editInbox : DEFAULT_SETTINGS.editInbox,
 		axes: readAxes(raw.axes),
 		unfiledTag: bareTag(asString(raw.unfiledTag, DEFAULT_SETTINGS.unfiledTag)),
 		inboxTag: bareTag(asString(raw.inboxTag, DEFAULT_SETTINGS.inboxTag)),

@@ -159,6 +159,9 @@ describe('loadSettings', () => {
 		expect(loadSettings({}).closeWhenFiled).toBe(false);
 		expect(loadSettings({ closeWhenFiled: 'yes' }).closeWhenFiled).toBe(false);
 		expect(loadSettings({ closeWhenFiled: true }).closeWhenFiled).toBe(true);
+		expect(loadSettings({}).editInbox).toBe(false);
+		expect(loadSettings({ editInbox: 1 }).editInbox).toBe(false);
+		expect(loadSettings({ editInbox: true }).editInbox).toBe(true);
 	});
 });
 
@@ -188,6 +191,7 @@ describe('settings saved by released versions', () => {
 				rememberTemplate: true,
 				promptsInNotes: false,
 				closeWhenFiled: false,
+				editInbox: false,
 				axes: [
 					{ namespace: 'domain', values: ['phd', 'vault', 'phd/wp1'] },
 					{ namespace: 'source', values: ['article', 'book'] },
@@ -216,6 +220,7 @@ describe('settings saved by released versions', () => {
 				rememberTemplate: false,
 				promptsInNotes: false,
 				closeWhenFiled: false,
+				editInbox: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal', 'work/project-x'] },
 					{ namespace: 'source', values: ['article', 'book', 'meeting'] },
@@ -246,6 +251,7 @@ describe('settings saved by released versions', () => {
 				rememberTemplate: true,
 				promptsInNotes: false,
 				closeWhenFiled: false,
+				editInbox: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal'] },
 					{ namespace: 'domain/phd', values: ['wp1', 'wp2'] },

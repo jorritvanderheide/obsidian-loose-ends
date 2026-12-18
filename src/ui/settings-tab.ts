@@ -57,9 +57,14 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 				control: { type: 'toggle', key: 'promptsInNotes' },
 			},
 			{
-				name: "Close a note once it's filed",
-				desc: "File note closes the note when every answer is in and the note isn't in your inbox any more, so nothing is left to do with it. A pinned tab stays open, and so does a note you file from the inbox block or a menu.",
+				name: "Close a note once it's done",
+				desc: "File note and Finish note close the note when nothing is left to do with it: every answer is in, and it isn't in your inbox any more. A pinned tab stays open, and so does a note you file or finish from the inbox block or a menu.",
 				control: { type: 'toggle', key: 'closeWhenFiled' },
+			},
+			{
+				name: 'Open inbox notes for editing',
+				desc: "A note in your inbox opens in editing, even when Obsidian's default view for new tabs is reading. Once it's open you can still switch to reading view.",
+				control: { type: 'toggle', key: 'editInbox' },
 			},
 			{
 				name: 'Unfiled tag',

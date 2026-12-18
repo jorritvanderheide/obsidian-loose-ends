@@ -16,6 +16,15 @@ export function isUnfinished(tags: readonly string[], inboxTag: string): boolean
 }
 
 /**
+ * Whether a note being opened is switched to editing: only with the
+ * preference on, and only a note that waits in the inbox, which is one still
+ * being written.
+ */
+export function opensForEditing(on: boolean, tags: readonly string[], inboxTag: string): boolean {
+	return on && isUnfinished(tags, inboxTag);
+}
+
+/**
  * Whether a note can be put back in the inbox: there is one, and the note
  * isn't in it. The way back from Finish note, which a single click runs.
  */

@@ -112,7 +112,7 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 
 /**
  * Close the note's tab, when it is the one you are looking at. A note filed
- * from the inbox block or a menu isn't, and closing a tab you didn't act in
+ * or finished from the inbox block or a menu isn't, and closing a tab you didn't act in
  * would be a surprise. A pinned tab stays: pinning it said so.
  */
 function closeIfOpen(context: Context, file: TFile): void {
@@ -171,8 +171,11 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
 		return;
 	}
 	logFiling(context.app, file.path);
-	const missing = missingAxes(activeAxes(settings), readTags(cachedTags(context.app, file)));
-	new Notice(finishedNotice(missing));
+	const axes = activeAxes(settings);
+	const tags = readTags(cachedTags(context.app, file));
+	new Notice(finishedNotice(missingAxes(axes, tags)));
+	// Finished just now, whatever the cache still says of the inbox tag.
+	if (closesWhenFiled(settings.closeWhenFiled, axes, tags)) closeIfOpen(context, file);
 }
 
 /**

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { canPutBack, finishUpdate, inboxRenameUpdate, isUnfinished, startUpdate } from '../src/core/finishing';
+import {
+	canPutBack,
+	finishUpdate,
+	inboxRenameUpdate,
+	isUnfinished,
+	opensForEditing,
+	startUpdate,
+} from '../src/core/finishing';
 
 const INBOX = 'inbox';
 
@@ -79,5 +86,21 @@ describe('inboxRenameUpdate', () => {
 		expect(inboxRenameUpdate(['inbox'], 'inbox', '')).toBeNull();
 		expect(inboxRenameUpdate(['inbox'], '', 'inbox')).toBeNull();
 		expect(inboxRenameUpdate(['inbox'], 'inbox', 'inbox')).toBeNull();
+	});
+});
+
+describe('opensForEditing', () => {
+	it('opens a note that waits in the inbox for editing', () => {
+		expect(opensForEditing(true, ['inbox', 'source/own'], 'inbox')).toBe(true);
+	});
+
+	// Off is how the plugin behaved before the setting was there.
+	it('leaves the view alone with the setting off', () => {
+		expect(opensForEditing(false, ['inbox'], 'inbox')).toBe(false);
+	});
+
+	it('leaves a finished note, and a vault with no inbox, alone', () => {
+		expect(opensForEditing(true, ['source/own'], 'inbox')).toBe(false);
+		expect(opensForEditing(true, ['inbox'], '')).toBe(false);
 	});
 });

@@ -5,10 +5,15 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
-- **File note can close the note.** A new setting, **Close a note once it's
-  filed**, off by default. With it on, File note closes the note when every
-  answer is in and the note isn't in your inbox any more. A pinned tab stays
-  open, and so does a note you file from the inbox block or a menu.
+- **Finishing or filing a note can close it.** A new setting, **Close a note
+  once it's done**, off by default. With it on, File note and Finish note
+  close the note when nothing is left to do with it: every answer is in, and
+  it isn't in your inbox any more. A pinned tab stays open, and so does a
+  note you file or finish from the inbox block or a menu.
+
+- **Inbox notes can open for editing.** A new setting, **Open inbox notes for
+  editing**, off by default. With it on, a note in your inbox opens in
+  editing even when Obsidian's default view for new tabs is reading.
 
 - **Add note opens the new note for editing.** With Obsidian's **Default view
   for new tabs** set to reading, a new note opened in reading view, where you

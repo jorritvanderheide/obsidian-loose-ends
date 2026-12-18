@@ -119,7 +119,7 @@ export function filedNotice(axes: readonly Axis[], tags: readonly string[], unfi
 }
 
 /**
- * Whether File note closes the note it was run on. Only with the preference
+ * Whether File note or Finish note closes the note it was run on. Only with the preference
  * on, and only when nothing is left to do with the note: every answer is in,
  * and it isn't waiting in the inbox, where it would be closed half-written.
  */

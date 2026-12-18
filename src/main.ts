@@ -1,14 +1,17 @@
-import { Notice, Plugin, TFile, debounce } from 'obsidian';
+import { MarkdownView, Notice, Plugin, TFile, debounce } from 'obsidian';
 import { addNote, writeStarterTemplate } from './commands/add-note';
 import { fileNote, finishNote, setAxis } from './commands/file-note';
 import type { Context } from './context';
 import type { TemplatePrompts } from './core/prompts';
 import { inScope } from './core/scope';
-import { activeAxes, loadSettings, mirrorActive, mirrorKey, type Settings } from './core/settings';
+import { opensForEditing } from './core/finishing';
+import { activeAxes, inboxTagOf, loadSettings, mirrorActive, mirrorKey, type Settings } from './core/settings';
+import { readTags } from './core/tags';
+import { cachedTags } from './frontmatter';
 import { isTemplate } from './core/template';
 import { announceInboxChange, filingDeleted, filingRenamed } from './inbox';
 import { retiredTag } from './core/filing';
-import { renameInbox, syncMirror, sweepMirror } from './mirror';
+import { activeNote, renameInbox, syncMirror, sweepMirror } from './mirror';
 import { templatePrompts } from './templates';
 import { ghosts, redrawGhosts, writtenPrompts, type GhostSource } from './ui/ghost';
 import { INBOX_BLOCK, InboxBlock } from './ui/inbox-block';
@@ -104,6 +107,7 @@ export default class LooseEndsPlugin extends Plugin {
 		// file-open, and switching between editing and reading rebuilds the bar,
 		// so the layout events redraw it too.
 		this.registerEvent(this.app.workspace.on('file-open', () => this.decorate()));
+		this.registerEvent(this.app.workspace.on('file-open', () => this.editInbox()));
 		this.registerEvent(this.app.workspace.on('layout-change', () => this.decorate()));
 		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.decorate()));
 
@@ -176,6 +180,21 @@ export default class LooseEndsPlugin extends Plugin {
 	private async firstRun(): Promise<void> {
 		await this.saveSettings();
 		await writeStarterTemplate(this.context());
+	}
+
+	/**
+	 * Switch the note just opened to editing, when it waits in the inbox and
+	 * the setting asks for it. Only from reading view, and only as it opens:
+	 * switching to reading view afterwards is yours to do.
+	 */
+	private editInbox(): void {
+		const file = activeNote(this.app, this.settings);
+		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+		if (file === null || view === null || view.file?.path !== file.path || view.getMode() !== 'preview') return;
+		const tags = readTags(cachedTags(this.app, file));
+		if (!opensForEditing(this.settings.editInbox, tags, inboxTagOf(this.settings))) return;
+		const state = view.leaf.getViewState();
+		void view.leaf.setViewState({ ...state, state: { ...state.state, mode: 'source' } });
 	}
 
 	private context(): Context {
