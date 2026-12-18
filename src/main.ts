@@ -1,4 +1,4 @@
-import { MarkdownView, Notice, Plugin, TFile, debounce } from 'obsidian';
+import { MarkdownView, Notice, Plugin, TFile, debounce, type WorkspaceLeaf } from 'obsidian';
 import { addNote, writeStarterTemplate } from './commands/add-note';
 import { fileNote, finishNote, setAxis } from './commands/file-note';
 import type { Context } from './context';
@@ -182,15 +182,22 @@ export default class LooseEndsPlugin extends Plugin {
 		await writeStarterTemplate(this.context());
 	}
 
+	/** The note each tab was last looked at for, so a note is switched to editing once. */
+	private readonly opened = new WeakMap<WorkspaceLeaf, string>();
+
 	/**
 	 * Switch the note just opened to editing, when it waits in the inbox and
 	 * the setting asks for it. Only from reading view, and only as it opens:
-	 * switching to reading view afterwards is yours to do.
+	 * switching to reading view afterwards is yours to do. `file-open` also
+	 * fires when you come back to a tab, so a tab's note is looked at once.
 	 */
 	private editInbox(): void {
 		const file = activeNote(this.app, this.settings);
 		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-		if (file === null || view === null || view.file?.path !== file.path || view.getMode() !== 'preview') return;
+		if (file === null || view === null || view.file?.path !== file.path) return;
+		if (this.opened.get(view.leaf) === file.path) return;
+		this.opened.set(view.leaf, file.path);
+		if (view.getMode() !== 'preview') return;
 		const tags = readTags(cachedTags(this.app, file));
 		if (!opensForEditing(this.settings.editInbox, tags, inboxTagOf(this.settings))) return;
 		const state = view.leaf.getViewState();

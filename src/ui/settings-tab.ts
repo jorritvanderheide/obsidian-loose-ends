@@ -58,8 +58,8 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Close a note once it's done",
-				desc: "File note and Finish note close the note when nothing is left to do with it: every answer is in, and it isn't in your inbox any more. A pinned tab stays open, and so does a note you file or finish from the inbox block or a menu.",
-				control: { type: 'toggle', key: 'closeWhenFiled' },
+				desc: "File note and Finish note close the note when nothing is left to do with it: every answer is in, and it isn't in your inbox any more. A pinned tab stays open, and so does a note that isn't the one in front of you, like one you file from the inbox block.",
+				control: { type: 'toggle', key: 'closeWhenDone' },
 			},
 			{
 				name: 'Open inbox notes for editing',

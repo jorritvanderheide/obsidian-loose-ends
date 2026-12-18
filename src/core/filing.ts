@@ -123,7 +123,7 @@ export function filedNotice(axes: readonly Axis[], tags: readonly string[], unfi
  * on, and only when nothing is left to do with the note: every answer is in,
  * and it isn't waiting in the inbox, where it would be closed half-written.
  */
-export function closesWhenFiled(
+export function closesWhenDone(
 	on: boolean,
 	axes: readonly Axis[],
 	tags: readonly string[],

@@ -11,7 +11,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `templateFolder` | `'Templates'` | Where templates are read from. |
 | `rememberTemplate` | `true` | Offer the last picked template first. |
 | `promptsInNotes` | `false` | Add note keeps the template's prompts in the note, as comments. |
-| `closeWhenFiled` | `false` | File note and Finish note close the note's tab once it is filed and not in the inbox (`closesWhenFiled`). |
+| `closeWhenDone` | `false` | File note and Finish note close the note's tab once it is filed and not in the inbox (`closesWhenDone`). |
 | `editInbox` | `false` | A note in the inbox opens in editing, whatever the vault's default view (`opensForEditing`). |
 | `axes` | `[]` | `{ namespace, values }` for each axis. |
 | `unfiledTag` | `''` | The mirror tag. Empty writes none. |

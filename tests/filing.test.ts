@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	answerUpdate,
-	closesWhenFiled,
+	closesWhenDone,
 	filedBy,
 	filedNotice,
 	isFiled,
@@ -245,24 +245,24 @@ describe('filedNotice', () => {
 	});
 });
 
-describe('closesWhenFiled', () => {
+describe('closesWhenDone', () => {
 	it('closes a note that is filed and out of the inbox', () => {
-		expect(closesWhenFiled(true, axes, ['domain/phd', 'source/ai'])).toBe(true);
+		expect(closesWhenDone(true, axes, ['domain/phd', 'source/ai'])).toBe(true);
 	});
 
 	// Off is how File note behaved before the setting was there.
 	it('never closes with the setting off', () => {
-		expect(closesWhenFiled(false, axes, ['domain/phd', 'source/ai'])).toBe(false);
+		expect(closesWhenDone(false, axes, ['domain/phd', 'source/ai'])).toBe(false);
 	});
 
 	// A dismissed question leaves the note owing an answer, and you still looking at it.
 	it("doesn't close while an answer is missing", () => {
-		expect(closesWhenFiled(true, axes, ['domain/phd'])).toBe(false);
+		expect(closesWhenDone(true, axes, ['domain/phd'])).toBe(false);
 	});
 
 	// Filed but unfinished is a note still being written.
 	it("doesn't close a note that waits in the inbox", () => {
-		expect(closesWhenFiled(true, axes, ['domain/phd', 'inbox', 'source/ai'], true)).toBe(false);
+		expect(closesWhenDone(true, axes, ['domain/phd', 'inbox', 'source/ai'], true)).toBe(false);
 	});
 });
 

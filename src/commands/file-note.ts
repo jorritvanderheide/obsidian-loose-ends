@@ -5,7 +5,7 @@
 
 import { MarkdownView, Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
-import { answerUpdate, closesWhenFiled, filedBy, filedNotice, missingAxes } from '../core/filing';
+import { answerUpdate, closesWhenDone, filedBy, filedNotice, missingAxes } from '../core/filing';
 import { finishedNotice } from '../core/inbox';
 import { isUnfinished } from '../core/finishing';
 import { activeAxes, inboxTagOf, unfiledTagOf } from '../core/settings';
@@ -103,17 +103,32 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 		new Notice('This note is already filed.');
 		return;
 	}
+	await saveBeforeClosing(context, file);
 	const tags = await askMissing(context, file);
 	const unfinished = isUnfinished(tags, inboxTagOf(context.settings));
 	const notice = filedNotice(axes, tags, unfinished);
 	if (notice !== null) new Notice(notice);
-	if (closesWhenFiled(context.settings.closeWhenFiled, axes, tags, unfinished)) closeIfOpen(context, file);
+	if (closesWhenDone(context.settings.closeWhenDone, axes, tags, unfinished)) closeIfOpen(context, file);
 }
 
 /**
- * Close the note's tab, when it is the one you are looking at. A note filed
- * or finished from the inbox block or a menu isn't, and closing a tab you didn't act in
- * would be a surprise. A pinned tab stays: pinning it said so.
+ * Save what was just typed in the note, when it may be closed after its tags
+ * are written. A tab that closes saves what it holds, and what it holds is
+ * from before the tags were written until the editor has caught up: typed in
+ * and finished at once, the note kept its inbox tag. Saved first, the tab has
+ * nothing left to write when it closes.
+ */
+async function saveBeforeClosing(context: Context, file: TFile): Promise<void> {
+	if (!context.settings.closeWhenDone) return;
+	const view = context.app.workspace.getActiveViewOfType(MarkdownView);
+	if (view !== null && view.file?.path === file.path) await view.save();
+}
+
+/**
+ * Close the note's tab, when it is the one you are looking at, wherever the
+ * command came from. A note filed from the inbox block isn't, and closing a
+ * tab you aren't looking at would be a surprise. A pinned tab stays: pinning
+ * it said so.
  */
 function closeIfOpen(context: Context, file: TFile): void {
 	const view = context.app.workspace.getActiveViewOfType(MarkdownView);
@@ -165,6 +180,7 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
 	// Whether it's in the inbox is read off the file by `finishTag`: the cache can be a moment behind,
 	// right after Add note for one.
 
+	await saveBeforeClosing(context, file);
 	const result = await finishTag(context.app, file, settings);
 	if (result !== 'finished') {
 		new Notice(result === 'absent' ? "This note isn't in the inbox." : UNREADABLE_TAGS);
@@ -175,7 +191,7 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
 	const tags = readTags(cachedTags(context.app, file));
 	new Notice(finishedNotice(missingAxes(axes, tags)));
 	// Finished just now, whatever the cache still says of the inbox tag.
-	if (closesWhenFiled(settings.closeWhenFiled, axes, tags)) closeIfOpen(context, file);
+	if (closesWhenDone(settings.closeWhenDone, axes, tags)) closeIfOpen(context, file);
 }
 
 /**
@@ -184,7 +200,11 @@ export async function finishNote(context: Context, target?: TFile): Promise<void
  */
 export async function putBack(context: Context, file: TFile): Promise<void> {
 	const wrote = await startNote(context.app, file, context.settings);
-	new Notice(wrote ? 'Back in your inbox.' : UNREADABLE_TAGS);
+	new Notice(
+		wrote
+			? 'Back in your inbox.'
+			: "Loose Ends didn't put this note back in your inbox, because it couldn't rewrite the note's tags: its properties can't be read, or its tags property holds something that isn't a tag, like a nested list.",
+	);
 }
 
 /** Change one axis on a note, the one given or the one open, whether or not it was already answered. */

@@ -48,7 +48,7 @@ export interface Settings {
 	 * do with it: every answer in, and not waiting in the inbox. Off leaves it
 	 * open.
 	 */
-	closeWhenFiled: boolean;
+	closeWhenDone: boolean;
 	/**
 	 * Whether a note in the inbox opens in editing, whatever the vault's default
 	 * view is. Off leaves the view to Obsidian.
@@ -80,7 +80,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	templateFolder: 'Templates',
 	rememberTemplate: true,
 	promptsInNotes: false,
-	closeWhenFiled: false,
+	closeWhenDone: false,
 	editInbox: false,
 	axes: [],
 	unfiledTag: '',
@@ -125,7 +125,7 @@ export function loadSettings(data: unknown): Settings {
 		rememberTemplate:
 			typeof raw.rememberTemplate === 'boolean' ? raw.rememberTemplate : DEFAULT_SETTINGS.rememberTemplate,
 		promptsInNotes: typeof raw.promptsInNotes === 'boolean' ? raw.promptsInNotes : DEFAULT_SETTINGS.promptsInNotes,
-		closeWhenFiled: typeof raw.closeWhenFiled === 'boolean' ? raw.closeWhenFiled : DEFAULT_SETTINGS.closeWhenFiled,
+		closeWhenDone: typeof raw.closeWhenDone === 'boolean' ? raw.closeWhenDone : DEFAULT_SETTINGS.closeWhenDone,
 		editInbox: typeof raw.editInbox === 'boolean' ? raw.editInbox : DEFAULT_SETTINGS.editInbox,
 		axes: readAxes(raw.axes),
 		unfiledTag: bareTag(asString(raw.unfiledTag, DEFAULT_SETTINGS.unfiledTag)),

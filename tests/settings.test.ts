@@ -156,9 +156,9 @@ describe('loadSettings', () => {
 		expect(loadSettings({ promptsInNotes: 'yes' }).promptsInNotes).toBe(false);
 		expect(loadSettings({ promptsInNotes: true }).promptsInNotes).toBe(true);
 		// Off is how File note behaved before the setting was there.
-		expect(loadSettings({}).closeWhenFiled).toBe(false);
-		expect(loadSettings({ closeWhenFiled: 'yes' }).closeWhenFiled).toBe(false);
-		expect(loadSettings({ closeWhenFiled: true }).closeWhenFiled).toBe(true);
+		expect(loadSettings({}).closeWhenDone).toBe(false);
+		expect(loadSettings({ closeWhenDone: 'yes' }).closeWhenDone).toBe(false);
+		expect(loadSettings({ closeWhenDone: true }).closeWhenDone).toBe(true);
 		expect(loadSettings({}).editInbox).toBe(false);
 		expect(loadSettings({ editInbox: 1 }).editInbox).toBe(false);
 		expect(loadSettings({ editInbox: true }).editInbox).toBe(true);
@@ -190,7 +190,7 @@ describe('settings saved by released versions', () => {
 				templateFolder: 'Templates',
 				rememberTemplate: true,
 				promptsInNotes: false,
-				closeWhenFiled: false,
+				closeWhenDone: false,
 				editInbox: false,
 				axes: [
 					{ namespace: 'domain', values: ['phd', 'vault', 'phd/wp1'] },
@@ -219,7 +219,7 @@ describe('settings saved by released versions', () => {
 				templateFolder: 'Templates',
 				rememberTemplate: false,
 				promptsInNotes: false,
-				closeWhenFiled: false,
+				closeWhenDone: false,
 				editInbox: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal', 'work/project-x'] },
@@ -250,7 +250,7 @@ describe('settings saved by released versions', () => {
 				templateFolder: 'Templates',
 				rememberTemplate: true,
 				promptsInNotes: false,
-				closeWhenFiled: false,
+				closeWhenDone: false,
 				editInbox: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal'] },

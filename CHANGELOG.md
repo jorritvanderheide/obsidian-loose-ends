@@ -9,7 +9,8 @@ breaking is in [Compatibility](docs/compatibility.md).
   once it's done**, off by default. With it on, File note and Finish note
   close the note when nothing is left to do with it: every answer is in, and
   it isn't in your inbox any more. A pinned tab stays open, and so does a
-  note you file or finish from the inbox block or a menu.
+  note that isn't the one in front of you, like one you file from the inbox
+  block.
 
 - **Inbox notes can open for editing.** A new setting, **Open inbox notes for
   editing**, off by default. With it on, a note in your inbox opens in
