@@ -3,7 +3,7 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.4.0
 
 - **Finishing or filing a note can close it.** A new setting, **Close a note
   once it's done**, off by default. With it on, File note and Finish note
