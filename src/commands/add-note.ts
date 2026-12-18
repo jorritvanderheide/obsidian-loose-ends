@@ -132,7 +132,11 @@ export async function addNote(context: Context): Promise<void> {
 			);
 		}
 		const leaf = context.app.workspace.getLeaf(false);
-		await leaf.openFile(file);
+		// For editing, whatever the vault's default view for new tabs is: a note
+		// just made is one to write in, and in reading view the cursor below
+		// would be placed where nobody sees it. Source mode or live preview is
+		// left to the vault's own setting.
+		await leaf.openFile(file, { state: { mode: 'source' } });
 		if (fromEnd !== null && leaf.view instanceof MarkdownView) {
 			const editor = leaf.view.editor;
 			editor.setCursor(editor.offsetToPos(editor.getValue().length - fromEnd));

@@ -5,6 +5,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **Add note opens the new note for editing.** With Obsidian's **Default view
+  for new tabs** set to reading, a new note opened in reading view, where you
+  couldn't type and the cursor wasn't where the template put it. It now opens
+  in editing whatever that setting is.
+
 - **A prompt under a note's title is drawn as a prompt.** With **Write prompts
   into notes** on, a template with no heading besides its title, like a plain
   idea note, left its prompt in the new note as a raw comment in live preview.
