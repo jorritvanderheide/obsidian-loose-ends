@@ -119,6 +119,20 @@ export function filedNotice(axes: readonly Axis[], tags: readonly string[], unfi
 }
 
 /**
+ * Whether File note closes the note it was run on. Only with the preference
+ * on, and only when nothing is left to do with the note: every answer is in,
+ * and it isn't waiting in the inbox, where it would be closed half-written.
+ */
+export function closesWhenFiled(
+	on: boolean,
+	axes: readonly Axis[],
+	tags: readonly string[],
+	unfinished = false,
+): boolean {
+	return on && !unfinished && isFiled(axes, tags);
+}
+
+/**
  * The unfiled tag still to come off every note, once the settings close with
  * `before` changed to `now`.
  *

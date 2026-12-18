@@ -5,6 +5,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **File note can close the note.** A new setting, **Close a note once it's
+  filed**, off by default. With it on, File note closes the note when every
+  answer is in and the note isn't in your inbox any more. A pinned tab stays
+  open, and so does a note you file from the inbox block or a menu.
+
 - **Add note opens the new note for editing.** With Obsidian's **Default view
   for new tabs** set to reading, a new note opened in reading view, where you
   couldn't type and the cursor wasn't where the template put it. It now opens

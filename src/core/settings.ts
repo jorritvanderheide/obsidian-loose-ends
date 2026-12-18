@@ -9,9 +9,9 @@
 // configurable would turn it into a rules engine that asks you to invent a
 // filing system before you can use one, which is what Dataview already is.
 //
-// A preference gets in only when it changes how a picker offers things, never
-// what is written or when a note counts as filed, and its default is how the
-// plugin behaved without it.
+// A preference gets in only when it changes how a picker offers things, or
+// what happens to a note's tab, never what is written or when a note counts as
+// filed, and its default is how the plugin behaved without it.
 
 import { cleanFolder } from './note';
 import type { Axis } from './vocabulary';
@@ -43,6 +43,11 @@ export interface Settings {
 	 * HTML comments they are. Off leaves them out and only draws them.
 	 */
 	promptsInNotes: boolean;
+	/**
+	 * Whether File note closes the note once nothing is left to do with it:
+	 * every answer in, and not waiting in the inbox. Off leaves it open.
+	 */
+	closeWhenFiled: boolean;
 	/** The axes a note must answer before it counts as filed. */
 	axes: Axis[];
 	/**
@@ -69,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	templateFolder: 'Templates',
 	rememberTemplate: true,
 	promptsInNotes: false,
+	closeWhenFiled: false,
 	axes: [],
 	unfiledTag: '',
 	inboxTag: '',
@@ -112,6 +118,7 @@ export function loadSettings(data: unknown): Settings {
 		rememberTemplate:
 			typeof raw.rememberTemplate === 'boolean' ? raw.rememberTemplate : DEFAULT_SETTINGS.rememberTemplate,
 		promptsInNotes: typeof raw.promptsInNotes === 'boolean' ? raw.promptsInNotes : DEFAULT_SETTINGS.promptsInNotes,
+		closeWhenFiled: typeof raw.closeWhenFiled === 'boolean' ? raw.closeWhenFiled : DEFAULT_SETTINGS.closeWhenFiled,
 		axes: readAxes(raw.axes),
 		unfiledTag: bareTag(asString(raw.unfiledTag, DEFAULT_SETTINGS.unfiledTag)),
 		inboxTag: bareTag(asString(raw.inboxTag, DEFAULT_SETTINGS.inboxTag)),

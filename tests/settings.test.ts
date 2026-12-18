@@ -155,6 +155,10 @@ describe('loadSettings', () => {
 		expect(unfiledTagOf({ unfiledTag: 'unfiled' })).toBe('unfiled');
 		expect(loadSettings({ promptsInNotes: 'yes' }).promptsInNotes).toBe(false);
 		expect(loadSettings({ promptsInNotes: true }).promptsInNotes).toBe(true);
+		// Off is how File note behaved before the setting was there.
+		expect(loadSettings({}).closeWhenFiled).toBe(false);
+		expect(loadSettings({ closeWhenFiled: 'yes' }).closeWhenFiled).toBe(false);
+		expect(loadSettings({ closeWhenFiled: true }).closeWhenFiled).toBe(true);
 	});
 });
 
@@ -183,6 +187,7 @@ describe('settings saved by released versions', () => {
 				templateFolder: 'Templates',
 				rememberTemplate: true,
 				promptsInNotes: false,
+				closeWhenFiled: false,
 				axes: [
 					{ namespace: 'domain', values: ['phd', 'vault', 'phd/wp1'] },
 					{ namespace: 'source', values: ['article', 'book'] },
@@ -210,6 +215,7 @@ describe('settings saved by released versions', () => {
 				templateFolder: 'Templates',
 				rememberTemplate: false,
 				promptsInNotes: false,
+				closeWhenFiled: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal', 'work/project-x'] },
 					{ namespace: 'source', values: ['article', 'book', 'meeting'] },
@@ -239,6 +245,7 @@ describe('settings saved by released versions', () => {
 				templateFolder: 'Templates',
 				rememberTemplate: true,
 				promptsInNotes: false,
+				closeWhenFiled: false,
 				axes: [
 					{ namespace: 'domain', values: ['work', 'personal'] },
 					{ namespace: 'domain/phd', values: ['wp1', 'wp2'] },

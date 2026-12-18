@@ -3,9 +3,9 @@
 // It asks only what is still missing, in the order the axes were configured, so
 // filing a half-answered note is not filing it again from the start.
 
-import { Notice, type TFile } from 'obsidian';
+import { MarkdownView, Notice, type TFile } from 'obsidian';
 import type { Context } from '../context';
-import { answerUpdate, filedBy, filedNotice, missingAxes } from '../core/filing';
+import { answerUpdate, closesWhenFiled, filedBy, filedNotice, missingAxes } from '../core/filing';
 import { finishedNotice } from '../core/inbox';
 import { isUnfinished } from '../core/finishing';
 import { activeAxes, inboxTagOf, unfiledTagOf } from '../core/settings';
@@ -104,8 +104,22 @@ export async function fileNote(context: Context, target?: TFile): Promise<void> 
 		return;
 	}
 	const tags = await askMissing(context, file);
-	const notice = filedNotice(axes, tags, isUnfinished(tags, inboxTagOf(context.settings)));
+	const unfinished = isUnfinished(tags, inboxTagOf(context.settings));
+	const notice = filedNotice(axes, tags, unfinished);
 	if (notice !== null) new Notice(notice);
+	if (closesWhenFiled(context.settings.closeWhenFiled, axes, tags, unfinished)) closeIfOpen(context, file);
+}
+
+/**
+ * Close the note's tab, when it is the one you are looking at. A note filed
+ * from the inbox block or a menu isn't, and closing a tab you didn't act in
+ * would be a surprise. A pinned tab stays: pinning it said so.
+ */
+function closeIfOpen(context: Context, file: TFile): void {
+	const view = context.app.workspace.getActiveViewOfType(MarkdownView);
+	if (view === null || view.file?.path !== file.path) return;
+	if (view.leaf.getViewState().pinned === true) return;
+	view.leaf.detach();
 }
 
 /**

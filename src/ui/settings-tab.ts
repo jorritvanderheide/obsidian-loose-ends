@@ -57,6 +57,11 @@ export class LooseEndsSettingTab extends PluginSettingTab {
 				control: { type: 'toggle', key: 'promptsInNotes' },
 			},
 			{
+				name: "Close a note once it's filed",
+				desc: "File note closes the note when every answer is in and the note isn't in your inbox any more, so nothing is left to do with it. A pinned tab stays open, and so does a note you file from the inbox block or a menu.",
+				control: { type: 'toggle', key: 'closeWhenFiled' },
+			},
+			{
 				name: 'Unfiled tag',
 				desc: "Loose Ends adds this tag to a note that's still missing an answer, and takes it off once every answer is in. In Tag Along, or another plugin that shows your tags as folders, it becomes a folder of every note still waiting. The inbox block names its unfiled group after it too. Leave it empty if you don't want the tag.",
 				control: { type: 'text', key: 'unfiledTag', placeholder: 'unfiled' },
