@@ -187,6 +187,16 @@ function emptyLineUnder(lines: readonly string[], at: number, ends: EndsSection)
 }
 
 /**
+ * Whether a prompt drawn on `line` sits right under its heading, with no blank
+ * line between. Then it is given a blank line's room, so it sits where every
+ * other prompt does. The last section of a note is the usual case: a note ends
+ * on one line break, which leaves a single empty line under its last heading.
+ */
+export function rightUnderHeading(lines: readonly string[], line: number): boolean {
+	return line > 0 && HEADING.test(lines[line - 1] ?? '');
+}
+
+/**
  * The template a note was made from, recognised by its headings.
  *
  * A note keeps no record of its template, and keeping one would be a second

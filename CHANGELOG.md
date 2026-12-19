@@ -3,6 +3,13 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **The last section's prompt sits like the others.** A note ends on one line
+  break, so under its last heading there was only one empty line, and the
+  prompt sat tight under the heading. It now gets a blank line's room above
+  it, as every other prompt has, until you write there.
+
 ## 2.4.0
 
 - **Finishing or filing a note can close it.** A new setting, **Close a note

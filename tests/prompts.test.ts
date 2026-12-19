@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ghostsFor, noteComments, readPrompts, titleHeading, withoutPrompts } from '../src/core/prompts';
+import { ghostsFor, noteComments, readPrompts, rightUnderHeading, titleHeading, withoutPrompts } from '../src/core/prompts';
 import { fillTemplate, placeCursor } from '../src/core/template';
 
 const DEFINITION = [
@@ -287,5 +287,20 @@ describe('titleHeading', () => {
 	it('is null without one, and skips frontmatter', () => {
 		expect(titleHeading('# Intro\n')).toBeNull();
 		expect(titleHeading('---\n# {{title}}: x\n---\n')).toBeNull();
+	});
+});
+
+describe('rightUnderHeading', () => {
+	// A note ends on one line break, so its last section has one empty line.
+	it('is true for the empty line right under a heading', () => {
+		expect(rightUnderHeading(['## A', '', '', '## B', ''], 4)).toBe(true);
+	});
+
+	it('is false under the blank line that separates a prompt from its heading', () => {
+		expect(rightUnderHeading(['## A', '', '', '## B', ''], 2)).toBe(false);
+	});
+
+	it('is false on the first line, which has no heading above it', () => {
+		expect(rightUnderHeading(['', '## A'], 0)).toBe(false);
 	});
 });

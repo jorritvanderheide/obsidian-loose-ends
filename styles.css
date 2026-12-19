@@ -20,6 +20,13 @@
 	pointer-events: none;
 }
 
+/* The line a prompt is drawn on, when it is right under its heading: a blank
+ * line's room above it, so it sits where every other prompt does. Gone as
+ * soon as something is written there, with the prompt. */
+.markdown-source-view.mod-cm6 .cm-line.loose-ends-prompt-room {
+	padding-top: calc(var(--line-height-normal) * 1em);
+}
+
 /* A prompt written into the note, drawn over its comment in live preview. A
  * line of its own, indented like the editor's lines. */
 .loose-ends-prompt-written {

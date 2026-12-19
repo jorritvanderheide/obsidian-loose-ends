@@ -7,7 +7,7 @@
 import { editorInfoField, editorLivePreviewField } from 'obsidian';
 import { RangeSetBuilder, StateEffect, StateField, type EditorState } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { ghostsFor, noteComments, type TemplatePrompts } from '../core/prompts';
+import { ghostsFor, noteComments, rightUnderHeading, type TemplatePrompts } from '../core/prompts';
 
 /** What drawing needs from the plugin, and nothing else. */
 export interface GhostSource {
@@ -82,13 +82,20 @@ export function ghosts(source: GhostSource) {
 	);
 }
 
+/** A blank line's room above a prompt drawn right under its heading (`rightUnderHeading`). */
+const ROOM = Decoration.line({ class: 'loose-ends-prompt-room' });
+
 function draw(view: EditorView, source: GhostSource): DecorationSet {
 	const builder = new RangeSetBuilder<Decoration>();
 	const file = view.state.field(editorInfoField, false)?.file;
 	if (!file || !source.inScope(file.path)) return builder.finish();
 
-	for (const { line, text } of ghostsFor(view.state.doc.toString(), source.prompts())) {
+	const note = view.state.doc.toString();
+	const lines = note.split('\n');
+	for (const { line, text } of ghostsFor(note, source.prompts())) {
 		const at = view.state.doc.line(line + 1).from;
+		// The line first: a line decoration starts before a widget at the same place.
+		if (rightUnderHeading(lines, line)) builder.add(at, at, ROOM);
 		builder.add(at, at, Decoration.widget({ widget: new Prompt(text), side: 1 }));
 	}
 	return builder.finish();
