@@ -22,8 +22,13 @@
 
 /* The line a prompt is drawn on, when it is right under its heading: a blank
  * line's room above it, so it sits where every other prompt does. Gone as
- * soon as something is written there, with the prompt. */
-.markdown-source-view.mod-cm6 .cm-line.loose-ends-prompt-room {
+ * soon as something is written there, with the prompt.
+ *
+ * The class is named three times to come out ahead of Obsidian's own rule for
+ * the line after a heading, which sets this padding too and names six things.
+ * Up to Obsidian 1.15 that rule covers an empty line, and named once this one
+ * lost to it and did nothing. */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.loose-ends-prompt-room.loose-ends-prompt-room.loose-ends-prompt-room {
 	padding-top: calc(var(--line-height-normal) * 1em);
 }
 

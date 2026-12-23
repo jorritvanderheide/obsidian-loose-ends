@@ -11,9 +11,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   plugins' items.
 
 - **The last section's prompt sits like the others.** A note ends on one line
-  break, so under its last heading there was only one empty line, and the
-  prompt sat tight under the heading. It now gets a blank line's room above
-  it, as every other prompt has, until you write there.
+  break, which leaves one empty line under its last heading. The prompt there
+  sat tight under the heading. It now gets a blank line's room above it, as
+  every other prompt has, until you write there.
 
 ## 2.4.0
 
