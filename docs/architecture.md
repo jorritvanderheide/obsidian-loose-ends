@@ -32,6 +32,7 @@ around that.
 | `note.ts` | Where a new note goes, and what's wrong with a name. |
 | `scope.ts` | Which notes the plugin looks after. |
 | `settings.ts` | The settings shape, defaults and loading. |
+| `menu-groups.ts` | Where the plugin's items go on a note's right-click menu, and the order of the groups that Loose Ends, Paper Trail, Due Credit, Take the Floor and In the Open add to it. The same file in all five. |
 
 **Every decision belongs in `core/`.** If something in `commands/` or `ui/` is
 deciding rather than wiring, it is in the wrong file. A function there that

@@ -5,6 +5,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **A place of its own on a note's menu.** **Finish note**, **File note** and
+  the **Set** items now sit together in a note's right-click menu, right under
+  Make a copy and Move file. They used to be near the bottom, among other
+  plugins' items.
+
 - **The last section's prompt sits like the others.** A note ends on one line
   break, so under its last heading there was only one empty line, and the
   prompt sat tight under the heading. It now gets a blank line's room above
