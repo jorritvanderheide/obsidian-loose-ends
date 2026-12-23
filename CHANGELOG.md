@@ -3,7 +3,7 @@
 What changed in each release of Loose Ends, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.5.0
 
 - **A place of its own on a note's menu.** **Finish note**, **File note** and
   the **Set** items now sit together in a note's right-click menu, right under
